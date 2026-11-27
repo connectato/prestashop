@@ -63,6 +63,10 @@ final class Installer
     }
 
     /**
+     * The tables go only once every feature took away what it made: a
+     * feature that failed (a carrier it could not delete) keeps the rows it
+     * needs to try again, and the module stays installed.
+     *
      * @return bool
      */
     public function uninstall()
@@ -73,7 +77,7 @@ final class Installer
             $uninstalled = $feature->uninstall($this->container) && $uninstalled;
         }
 
-        return $this->schema->drop() && $uninstalled;
+        return $uninstalled && $this->schema->drop();
     }
 
     /**
