@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="admin" source-language="en-US" target-language="ro-RO" datatype="plaintext">
+    <body>
+      <trans-unit id="e0bbf1bb825396ba079ccc2f751a1825">
+        <source>Order events to Connectato</source>
+        <target>Evenimentele comenzilor către Connectato</target>
+      </trans-unit>
+      <trans-unit id="a4c70d9629526c9a28e211cef008b825">
+        <source>The shop is not connected: no order events are sent.</source>
+        <target>Magazinul nu este conectat: nu se trimit evenimente ale comenzilor.</target>
+      </trans-unit>
+      <trans-unit id="4009de50cff46296c934d82fc8d94774">
+        <source>Last event sent</source>
+        <target>Ultimul eveniment trimis</target>
+      </trans-unit>
+      <trans-unit id="7790ae04ff3dda19603838c5e5685a52">
+        <source>No event was sent yet.</source>
+        <target>Niciun eveniment nu a fost trimis încă.</target>
+      </trans-unit>
+      <trans-unit id="a4ecfc70574394990cf17bd83df499f7">
+        <source>Event</source>
+        <target>Eveniment</target>
+      </trans-unit>
+      <trans-unit id="a240fa27925a635b08dc28c9e4f9216d">
+        <source>Order</source>
+        <target>Comandă</target>
+      </trans-unit>
+      <trans-unit id="7f8c0283f16925caed8e632086b81b9c">
+        <source>Sent</source>
+        <target>Trimis</target>
+      </trans-unit>
+      <trans-unit id="3751695c17afed4055a7a5ad5d46f6f5">
+        <source>Answer</source>
+        <target>Răspuns</target>
+      </trans-unit>
+      <trans-unit id="3c8d5a29d8493af7344222d7767eb978">
+        <source>Not sent</source>
+        <target>Netrimise</target>
+      </trans-unit>
+      <trans-unit id="a30030d5b020413d91e5db4647fa5b19">
+        <source>Waiting to be sent</source>
+        <target>În așteptarea trimiterii</target>
+      </trans-unit>
+      <trans-unit id="2cf4621cc7d68f146f256929bac6ec62">
+        <source>Failed, to be sent again</source>
+        <target>Eșuate, de trimis din nou</target>
+      </trans-unit>
+      <trans-unit id="4e29f0a2574b8088a7e56a0294d3c3a6">
+        <source>Sending given up</source>
+        <target>Trimitere abandonată</target>
+      </trans-unit>
+      <trans-unit id="44749712dbec183e983dcd78a7736c41">
+        <source>Date</source>
+        <target>Data</target>
+      </trans-unit>
+      <trans-unit id="7ba3b8236d48d4f4c5ec03c3fe6b75a9">
+        <source>Attempts</source>
+        <target>Încercări</target>
+      </trans-unit>
+      <trans-unit id="e45ef9d06abe410499b4cf5b3e4bd0db">
+        <source>Next attempt</source>
+        <target>Următoarea încercare</target>
+      </trans-unit>
+      <trans-unit id="cf54cfa52126a5195fe4d27935e07433">
+        <source>Last answer</source>
+        <target>Ultimul răspuns</target>
+      </trans-unit>
+      <trans-unit id="39ecb85823d9a6d4b93444ec70ae9eb7">
+        <source>Not sent yet</source>
+        <target>Netrimis încă</target>
+      </trans-unit>
+      <trans-unit id="4c9120f1a5947445c0e9620254ceb30b">
+        <source>New order</source>
+        <target>Comandă nouă</target>
+      </trans-unit>
+      <trans-unit id="ac32eb3619340a6b6aff41d9797665d4">
+        <source>Order changed</source>
+        <target>Comandă modificată</target>
+      </trans-unit>
+      <trans-unit id="d9ebe15dbc59bffa12e3a10ddcdc1c74">
+        <source>Shipping changed</source>
+        <target>Livrare modificată</target>
+      </trans-unit>
+      <trans-unit id="dcc165361dd91f719245c23f8cb598c3">
+        <source>No answer</source>
+        <target>Niciun răspuns</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

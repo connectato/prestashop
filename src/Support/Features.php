@@ -9,6 +9,7 @@ if (!defined('_PS_VERSION_')) {
 use Connectato\PrestaShop\Carriers\CarriersFeature;
 use Connectato\PrestaShop\Connection\ConnectionFeature;
 use Connectato\PrestaShop\Delivery\DeliveryFeature;
+use Connectato\PrestaShop\Events\EventsFeature;
 use Connectato\PrestaShop\Prices\PricesFeature;
 
 /**
@@ -27,6 +28,7 @@ final class Features
             new DeliveryFeature(),
             new CarriersFeature(),
             new PricesFeature(),
+            new EventsFeature(),
         ];
     }
 }
