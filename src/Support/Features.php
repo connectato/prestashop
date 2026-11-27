@@ -8,6 +8,7 @@ if (!defined('_PS_VERSION_')) {
 
 use Connectato\PrestaShop\Connection\ConnectionFeature;
 use Connectato\PrestaShop\Delivery\DeliveryFeature;
+use Connectato\PrestaShop\Update\UpdateFeature;
 
 /**
  * The module's areas, in the order they install (and the reverse on
@@ -20,9 +21,16 @@ final class Features
      */
     public static function all()
     {
-        return [
+        $features = [
             new ConnectionFeature(),
             new DeliveryFeature(),
         ];
+
+        // The GitHub build's own update: the Addons build ships without src/Update.
+        if (class_exists(UpdateFeature::class)) {
+            $features[] = new UpdateFeature();
+        }
+
+        return $features;
     }
 }
