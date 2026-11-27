@@ -10,6 +10,7 @@ use Connectato\PrestaShop\Carriers\CarriersFeature;
 use Connectato\PrestaShop\Connection\ConnectionFeature;
 use Connectato\PrestaShop\Delivery\DeliveryFeature;
 use Connectato\PrestaShop\Events\EventsFeature;
+use Connectato\PrestaShop\Pickup\PickupFeature;
 use Connectato\PrestaShop\Prices\PricesFeature;
 use Connectato\PrestaShop\Status\StatusFeature;
 use Connectato\PrestaShop\Update\UpdateFeature;
@@ -31,6 +32,7 @@ final class Features
             new DeliveryFeature(),
             new CarriersFeature(),
             new PricesFeature(),
+            new PickupFeature(),
             new EventsFeature(),
         ];
 
