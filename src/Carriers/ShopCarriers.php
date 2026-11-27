@@ -35,16 +35,20 @@ final class ShopCarriers
     /** @var CarrierObjects */
     private $objects;
 
+    /** @var PaymentLinks */
+    private $payments;
+
     /** @var array<string, \PrestaShopBundle\Translation\TranslatorComponent> */
     private $translators = [];
 
     /**
      * @param string $moduleName the carriers' `external_module_name`
      */
-    public function __construct($moduleName, CarrierObjects $objects)
+    public function __construct($moduleName, CarrierObjects $objects, PaymentLinks $payments)
     {
         $this->moduleName = $moduleName;
         $this->objects = $objects;
+        $this->payments = $payments;
     }
 
     /**
@@ -76,6 +80,7 @@ final class ShopCarriers
 
         // Carrier::add writes the reference in the table only: a later update() of this object would write it back empty.
         $carrier->id_reference = (int) $carrier->id;
+        $this->payments->linkAll((int) $carrier->id_reference, $option->shopId());
 
         // The range comes before the zones: each zone added then gets its price row, for every shop (Carrier::addZone).
         $this->addRange($carrier);

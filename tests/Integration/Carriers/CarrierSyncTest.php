@@ -87,6 +87,33 @@ final class CarrierSyncTest extends CarriersTestCase
         self::assertSame('https://connectato.test/widget/v1/pickup-map.js', $map->script());
     }
 
+    public function testACarrierMadeOutsideTheBackOfficeTakesEveryPaymentModuleOfTheShop(): void
+    {
+        $this->connect();
+        $context = \Context::getContext();
+        self::assertNotNull($context);
+        // As Connectato's call reaches the module: the front, no employee, an empty cart, no customer.
+        $context->employee = null;
+        $context->cart = new \Cart();
+        $context->customer = new \Customer();
+
+        $this->sync(new FakeTransport($this->optionsAnswer([$this->option('dlo_door', 'Curier la ușă')])))->sync($this->shopId());
+
+        $offered = Rows::ints(Rows::of(\Db::getInstance()->executeS(
+            'SELECT DISTINCT hm.`id_module` FROM `' . _DB_PREFIX_ . 'hook_module` hm
+            INNER JOIN `' . _DB_PREFIX_ . 'hook` h ON h.`id_hook` = hm.`id_hook`
+            WHERE h.`name` = \'paymentOptions\' AND hm.`id_shop` = ' . (int) $this->shopId()
+        )), 'id_module');
+        $linked = Rows::ints(Rows::of(\Db::getInstance()->executeS(
+            'SELECT `id_module` FROM `' . _DB_PREFIX_ . 'module_carrier` WHERE `id_shop` = ' . (int) $this->shopId() . ' AND `id_reference` = ' . (int) $this->carrierOf('dlo_door')->id_reference
+        )), 'id_module');
+        sort($offered);
+        sort($linked);
+
+        self::assertNotSame([], $offered, 'The demo shop has payment modules.');
+        self::assertSame($offered, $linked);
+    }
+
     public function testKeepsEachCarrierInStepAndLeavesWhatTheMerchantSetOnIt(): void
     {
         $this->connect();

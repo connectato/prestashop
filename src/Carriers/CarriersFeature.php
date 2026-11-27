@@ -41,7 +41,10 @@ final class CarriersFeature extends BaseFeature
                 return new CarrierObjects();
             },
             ShopCarriers::class => static function (Container $container) use ($module) {
-                return new ShopCarriers((string) $module->name, $container->get(CarrierObjects::class));
+                return new ShopCarriers((string) $module->name, $container->get(CarrierObjects::class), $container->get(PaymentLinks::class));
+            },
+            PaymentLinks::class => static function () {
+                return new PaymentLinks();
             },
             CarrierSync::class => static function (Container $container) {
                 return new CarrierSync(

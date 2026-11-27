@@ -8,6 +8,7 @@ use Connectato\PrestaShop\Carriers\CarrierMap;
 use Connectato\PrestaShop\Carriers\CarrierObjects;
 use Connectato\PrestaShop\Carriers\CarrierSync;
 use Connectato\PrestaShop\Carriers\DeliveryOptions;
+use Connectato\PrestaShop\Carriers\PaymentLinks;
 use Connectato\PrestaShop\Carriers\PickupMaps;
 use Connectato\PrestaShop\Carriers\Rows;
 use Connectato\PrestaShop\Carriers\ShopCarriers;
@@ -165,7 +166,7 @@ abstract class CarriersTestCase extends IntegrationTestCase
             $this->api($transport),
             new CarrierMap(),
             new PickupMaps(),
-            new ShopCarriers('connectato', new CarrierObjects()),
+            new ShopCarriers('connectato', new CarrierObjects(), new PaymentLinks()),
             $options ?: new DeliveryOptions(new CarrierMap(), new PickupMaps())
         );
     }
