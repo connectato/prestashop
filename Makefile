@@ -16,13 +16,17 @@ MODULE := /var/www/html/modules/connectato
 TOOLS := docker run --rm -v "$(CURDIR)":/app -w /app -u $$(id -u):$$(id -g) composer:2
 SHIPPED := connectato.php controllers src
 
-.PHONY: up down tunnel tunnel-stop vendor test-deps deps test lint phpstan cs cs-fix check release-zip
+.PHONY: up down romanian tunnel tunnel-stop vendor test-deps deps test lint phpstan cs cs-fix check release-zip
 
 up: vendor
 	$(COMPOSE) up -d --wait --wait-timeout 900
 
 down:
 	$(COMPOSE) down
+
+## A shop made Romanian, as Connectato's options expect (RON, Romanian): make romanian SHOP=ps9
+romanian:
+	$(COMPOSE) exec -T -u www-data -w /var/www/html $(SHOP) php $(MODULE)/docker/scripts/romanian-shop.php
 
 ## A shop opened to a Connectato on this machine: make tunnel SHOP=ps9 (docker/tunnel.sh).
 tunnel: vendor
