@@ -20,6 +20,13 @@ final class QuotePages
 
     public const CHECKOUT = 'order';
 
+    /**
+     * The one page checkouts whose every request prices the carriers: PrestaShop
+     * 9.2's own, whose front controllers (carriers, totals, address, payment,
+     * submit) answer the page's calls, never a reload.
+     */
+    public const ONE_PAGE_CHECKOUTS = ['module-ps_onepagecheckout'];
+
     /** The cart controller's parameters that change the cart, as CartController::updateCart reads them. */
     public const CART_CHANGES = ['add', 'update', 'delete', 'addDiscount', 'deleteDiscount'];
 
@@ -27,7 +34,7 @@ final class QuotePages
     private $open = false;
 
     /**
-     * @param string $page the controller's `php_self`
+     * @param string $page the controller's `php_self`, or `module-<name>` for a module's front controller
      * @param bool $ajax
      * @param string $action the request's `action`
      * @param list<string> $parameters the names the request carries
@@ -41,7 +48,7 @@ final class QuotePages
             return false;
         }
 
-        if ($page === self::CHECKOUT) {
+        if ($page === self::CHECKOUT || in_array($page, self::ONE_PAGE_CHECKOUTS, true)) {
             return true;
         }
 

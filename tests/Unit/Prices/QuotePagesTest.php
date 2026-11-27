@@ -13,6 +13,17 @@ final class QuotePagesTest extends TestCase
         self::assertTrue(QuotePages::asks('order', true, 'selectDeliveryOption', [], false));
     }
 
+    public function testEveryCallOfPrestaShopsOwnOnePageCheckoutAsks(): void
+    {
+        foreach (QuotePages::ONE_PAGE_CHECKOUTS as $page) {
+            self::assertTrue(QuotePages::asks($page, true, '', [], false), $page);
+            self::assertFalse(QuotePages::asks($page, true, '', [], true), $page);
+        }
+
+        self::assertTrue(QuotePages::asks('module-ps_onepagecheckout', true, '', [], false));
+        self::assertFalse(QuotePages::asks('module-ps_wirepayment', false, '', [], false));
+    }
+
     public function testTheCartAsksOnItsPageAndItsSummaryRefreshOnly(): void
     {
         self::assertTrue(QuotePages::asks('cart', false, 'show', [], false));

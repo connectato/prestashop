@@ -56,7 +56,12 @@ final class QuoteOnCheckout implements HookHandler
 
         $action = \Tools::getValue('action');
 
-        if (!QuotePages::asks((string) $controller->php_self, (bool) $controller->ajax, is_string($action) ? $action : '', $parameters, \Connection::isBot())) {
+        $page = (string) $controller->php_self;
+        if ($page === '' && $controller instanceof \ModuleFrontController) {
+            $page = 'module-' . $controller->module->name;
+        }
+
+        if (!QuotePages::asks($page, (bool) $controller->ajax, is_string($action) ? $action : '', $parameters, \Connection::isBot())) {
             return null;
         }
 
