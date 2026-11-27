@@ -11,4 +11,3 @@
 /.php-cs-fixer.dist.php export-ignore
 /phpstan.neon export-ignore
 /Makefile export-ignore
-/CLAUDE.md export-ignore

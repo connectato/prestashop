@@ -10,3 +10,4 @@
 /tools/composer.phar
 /tests/composer.lock
 /docker/.tunnel
+/CLAUDE.md
