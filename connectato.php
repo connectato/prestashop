@@ -9,6 +9,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 use Connectato\PrestaShop\Admin\ConfigurationPage;
 use Connectato\PrestaShop\Hook\Hookable;
 use Connectato\PrestaShop\Install\Installer;
+use Connectato\PrestaShop\Prices\ShippingPrices;
 use Connectato\PrestaShop\Support\Container;
 use Connectato\PrestaShop\Support\Features;
 use Connectato\PrestaShop\Support\Services;
@@ -83,17 +84,18 @@ class Connectato extends CarrierModule
     }
 
     /**
-     * No carrier of ours is offered yet: none exists before the store is
-     * connected and its delivery options are read.
+     * The price of one of the module's carriers (`$this->id_carrier`, set
+     * by PrestaShop before it asks) for the cart: the stored quote's, never
+     * a network call (Prices\ShippingPrices); false hides the carrier.
      *
      * @param Cart $params
-     * @param float $shipping_cost
+     * @param float $shipping_cost PrestaShop's range price: Connectato's amount is the whole price
      *
      * @return float|false
      */
     public function getOrderShippingCost($params, $shipping_cost)
     {
-        return false;
+        return $this->service(ShippingPrices::class)->price($params, (int) $this->id_carrier);
     }
 
     /**

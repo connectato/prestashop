@@ -1,0 +1,163 @@
+<?php
+
+namespace Connectato\PrestaShop\Carriers;
+
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
+/**
+ * One of a store's delivery options in Connectato and the PrestaShop
+ * carrier made for it in that store's shop, known by the carrier's
+ * `id_reference` (an edit in the back office gives the carrier a new
+ * `id_carrier`, never a new reference).
+ */
+final class DeliveryOption
+{
+    public const KIND_ADDRESS = 'address';
+
+    public const KIND_PICKUP_POINT = 'pickup_point';
+
+    /** @var int */
+    private $shopId;
+
+    /** @var string */
+    private $id;
+
+    /** @var int */
+    private $carrierReference;
+
+    /** @var string */
+    private $name;
+
+    /** @var string */
+    private $kind;
+
+    /** @var list<Courier> */
+    private $couriers;
+
+    /** @var string|null */
+    private $fallbackAmount;
+
+    /** @var string */
+    private $currency;
+
+    /**
+     * @param int $shopId
+     * @param string $id the option's id in Connectato (`dlo_...`)
+     * @param int $carrierReference the carrier's `id_reference`
+     * @param string $name
+     * @param string $kind `address` or `pickup_point`
+     * @param list<Courier> $couriers
+     * @param string|null $fallbackAmount a 2-decimal amount, null when the option has none
+     * @param string $currency ISO 4217
+     */
+    public function __construct($shopId, $id, $carrierReference, $name, $kind, array $couriers, $fallbackAmount, $currency)
+    {
+        $this->shopId = $shopId;
+        $this->id = $id;
+        $this->carrierReference = $carrierReference;
+        $this->name = $name;
+        $this->kind = $kind;
+        $this->couriers = $couriers;
+        $this->fallbackAmount = $fallbackAmount;
+        $this->currency = $currency;
+    }
+
+    /**
+     * @return int
+     */
+    public function shopId()
+    {
+        return $this->shopId;
+    }
+
+    /**
+     * @return string the option's id in Connectato (`dlo_...`)
+     */
+    public function id()
+    {
+        return $this->id;
+    }
+
+    /**
+     * @return int the carrier's `id_reference`
+     */
+    public function carrierReference()
+    {
+        return $this->carrierReference;
+    }
+
+    /**
+     * @return string
+     */
+    public function name()
+    {
+        return $this->name;
+    }
+
+    /**
+     * @return string `address` or `pickup_point`
+     */
+    public function kind()
+    {
+        return $this->kind;
+    }
+
+    /**
+     * @return bool
+     */
+    public function isPickupPoint()
+    {
+        return $this->kind === self::KIND_PICKUP_POINT;
+    }
+
+    /**
+     * @return list<Courier>
+     */
+    public function couriers()
+    {
+        return $this->couriers;
+    }
+
+    /**
+     * @return list<string> the couriers' carrier codes, as the order's delivery names them
+     */
+    public function courierCodes()
+    {
+        return array_map(static function (Courier $courier) {
+            return $courier->code();
+        }, $this->couriers);
+    }
+
+    /**
+     * @return string|null
+     */
+    public function fallbackAmount()
+    {
+        return $this->fallbackAmount;
+    }
+
+    /**
+     * @return string ISO 4217
+     */
+    public function currency()
+    {
+        return $this->currency;
+    }
+
+    /**
+     * The same option, its carrier another one (made again after it was deleted).
+     *
+     * @param int $carrierReference
+     *
+     * @return self
+     */
+    public function withCarrierReference($carrierReference)
+    {
+        $option = clone $this;
+        $option->carrierReference = $carrierReference;
+
+        return $option;
+    }
+}
