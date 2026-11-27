@@ -11,8 +11,10 @@ use Connectato\PrestaShop\Events\OrderEvent;
 use Connectato\PrestaShop\Events\Outbox;
 use Connectato\PrestaShop\Events\OutboxFlusher;
 use Connectato\PrestaShop\Events\WebhookSender;
+use Connectato\PrestaShop\Tests\Support\Events\FakeRequestEnd;
 use Connectato\PrestaShop\Tests\Support\Events\OutboxTable;
 use Connectato\PrestaShop\Tests\Support\Events\RecordingTransport;
+use Connectato\PrestaShop\Tests\Support\Events\RecordingWake;
 use Connectato\PrestaShop\Tests\Support\IntegrationTestCase;
 
 /**
@@ -30,6 +32,12 @@ final class RoundsTest extends IntegrationTestCase
     /** @var FlushAtShutdown */
     private $flush;
 
+    /** @var FakeRequestEnd */
+    private $end;
+
+    /** @var RecordingWake */
+    private $wake;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -37,7 +45,9 @@ final class RoundsTest extends IntegrationTestCase
         $settings = new ShopSettings();
         $settings->saveConnection($this->shopId(), new Connection('store-uuid', 'https://connectato.test/webhooks/store-uuid', 'whsec_c2VjcmV0'));
         $this->transport = new RecordingTransport(...array_fill(0, 20, new Response(200, 'OK')));
-        $this->flush = new FlushAtShutdown(new OutboxFlusher($this->outbox, $settings, new WebhookSender($this->transport, $this->module->version)));
+        $this->end = new FakeRequestEnd();
+        $this->wake = new RecordingWake();
+        $this->flush = new FlushAtShutdown(new OutboxFlusher($this->outbox, $settings, new WebhookSender($this->transport, $this->module->version)), $this->end, $this->wake);
     }
 
     protected function tearDown(): void
@@ -63,6 +73,33 @@ final class RoundsTest extends IntegrationTestCase
 
         self::assertCount(FlushAtShutdown::BACK_OFFICE, $this->transport->requests(), 'One round per request, the largest asked.');
         self::assertSame(2, $this->outbox->counts($this->shopId())['waiting']);
+    }
+
+    public function testABuyerNeverWaitsWhereTheAnswerCannotGoFirstTheFlushCallSends(): void
+    {
+        $this->waiting(3);
+        $this->end->buyerWaits = true;
+
+        $this->flush->schedule(FlushAtShutdown::AFTER_EVENT);
+        $this->flush->run();
+
+        self::assertSame([], $this->transport->requests(), 'nothing sent in the buyer\'s request');
+        self::assertSame([[$this->shopId(), FlushAtShutdown::AFTER_EVENT]], $this->wake->calls);
+        self::assertSame(3, $this->outbox->counts($this->shopId())['waiting']);
+    }
+
+    public function testABuyersRequestThatAnswersFirstSendsAfterTheAnswer(): void
+    {
+        $this->waiting(2);
+        $this->end->buyerWaits = true;
+        $this->end->canAnswerFirst = true;
+
+        $this->flush->schedule(FlushAtShutdown::AFTER_EVENT);
+        $this->flush->run();
+
+        self::assertTrue($this->end->answered);
+        self::assertCount(2, $this->transport->requests());
+        self::assertSame([], $this->wake->calls);
     }
 
     public function testABackOfficePageAsksARound(): void

@@ -44,7 +44,16 @@ final class EventsFeature extends BaseFeature
                 return new OutboxFlusher($container->get(Outbox::class), $container->get(ShopSettings::class), $container->get(WebhookSender::class));
             },
             FlushAtShutdown::class => static function (Container $container) {
-                return new FlushAtShutdown($container->get(OutboxFlusher::class));
+                return new FlushAtShutdown($container->get(OutboxFlusher::class), $container->get(RequestEnd::class), $container->get(SelfWake::class));
+            },
+            RequestEnd::class => static function () {
+                return new RequestEnd();
+            },
+            WakeToken::class => static function () {
+                return new WakeToken();
+            },
+            SelfWake::class => static function (Container $container) {
+                return new SelfWake($container->get(WakeToken::class));
             },
             OrderEvents::class => static function (Container $container) {
                 return new OrderEvents($container->get(Outbox::class), $container->get(ShopSettings::class), $container->get(FlushAtShutdown::class));
