@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="carriers" source-language="en-US" target-language="ro-RO" datatype="plaintext">
+    <body>
+      <trans-unit id="2e8d2cc1ac86f13d1201cb6de1cd2cc4">
+        <source>Delivery to the address</source>
+        <target>Livrare la adresă</target>
+      </trans-unit>
+      <trans-unit id="81f2016caa41a897c21f5b609cc005b0">
+        <source>Delivery to a pickup point</source>
+        <target>Livrare la un punct de ridicare</target>
+      </trans-unit>
+      <trans-unit id="065ab3a28ca4f16f55f103adc7d0226f">
+        <source>Delivery</source>
+        <target>Livrare</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>
