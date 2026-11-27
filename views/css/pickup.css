@@ -1,0 +1,24 @@
+/* Connectato's pickup point map at the checkout: the box under a pickup option. */
+.connectato-pickup {
+  margin: 0.5rem 0;
+}
+
+.connectato-pickup pickup-point-map {
+  display: block;
+}
+
+.connectato-pickup__message,
+.connectato-pickup__unavailable {
+  margin: 0.5rem 0 0;
+  color: #b3261e;
+  font-size: 0.875rem;
+}
+
+.connectato-pickup__message[hidden],
+.connectato-pickup__unavailable {
+  display: none;
+}
+
+.connectato-pickup-unavailable .connectato-pickup__unavailable {
+  display: block;
+}

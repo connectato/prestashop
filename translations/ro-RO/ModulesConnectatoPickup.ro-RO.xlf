@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="pickup" source-language="en-US" target-language="ro-RO" datatype="plaintext">
+    <body>
+      <trans-unit id="1ad87b64e9c9ea013c9c353a95e41277">
+        <source>No pickup point is chosen.</source>
+        <target>Nu este ales niciun punct de ridicare.</target>
+      </trans-unit>
+      <trans-unit id="25a6374de44cadbabf0b0f4ccfd4f528">
+        <source>The pickup point is not valid for this delivery.</source>
+        <target>Punctul de ridicare nu este valid pentru această livrare.</target>
+      </trans-unit>
+      <trans-unit id="9c327e511bd89f24febd887486d1ad85">
+        <source>The pickup point could not be saved.</source>
+        <target>Punctul de ridicare nu a putut fi salvat.</target>
+      </trans-unit>
+      <trans-unit id="9e951974acbe438f34f63dacb9967889">
+        <source>The pickup point map could not be loaded.</source>
+        <target>Harta punctelor de ridicare nu a putut fi încărcată.</target>
+      </trans-unit>
+      <trans-unit id="9ac6bb0b36f58f5c2ddff52170bb721e">
+        <source>No pickup point is kept for this customer.</source>
+        <target>Nu este păstrat niciun punct de ridicare pentru acest client.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>
