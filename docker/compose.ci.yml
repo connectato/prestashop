@@ -1,0 +1,49 @@
+# One shop per CI job, its image chosen by the job's matrix (PS_IMAGE).
+name: connectato-prestashop-ci
+
+services:
+  mysql:
+    image: mysql:8.0
+    # PHP 7.2's mysql drivers speak only the native password plugin.
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: prestashop
+      MYSQL_DATABASE: prestashop
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pprestashop"]
+      interval: 5s
+      retries: 30
+
+  shop:
+    image: ${PS_IMAGE:?set PS_IMAGE to a prestashop/prestashop tag}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_SERVER: mysql
+      DB_USER: root
+      DB_PASSWD: prestashop
+      DB_NAME: prestashop
+      PS_INSTALL_AUTO: 1
+      PS_DEV_MODE: 1
+      PS_DOMAIN: localhost:8080
+      PS_FOLDER_ADMIN: admin-dev
+      PS_FOLDER_INSTALL: install-dev
+      PS_LANGUAGE: en
+      PS_COUNTRY: RO
+      ADMIN_MAIL: admin@connectato.test
+      ADMIN_PASSWD: connectato
+    # The shop's files in a volume of their own: PHPStan reads them through
+    # --volumes-from, which shares volumes, never a container's own layer.
+    volumes:
+      - shop:/var/www/html
+      - ..:/var/www/html/modules/connectato
+    healthcheck:
+      # Apache starts only after the install, so any answer means ready (the
+      # shop redirects to its public domain, which the container cannot reach).
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://localhost/', false, stream_context_create(['http' => ['follow_location' => 0]])) === false ? 1 : 0);"]
+      interval: 10s
+      start_period: 600s
+
+volumes:
+  shop:

@@ -1,0 +1,48 @@
+<?php
+
+namespace PrestaShop\PrestaShop\Core\Module {
+
+    interface ModuleInterface
+    {
+    }
+}
+
+namespace {
+
+    use PrestaShop\PrestaShop\Core\Module\ModuleInterface;
+
+    class Module extends ModuleCore
+    {
+    }
+
+    /**
+     * php-dev-tools' stub of the module class, plus the return types the
+     * core's docblocks leave out.
+     *
+     * @property string $module_key
+     * @property bool $bootstrap
+     * @property string $confirmUninstall
+     */
+    abstract class ModuleCore implements ModuleInterface
+    {
+        /** @var string */
+        public $version;
+
+        /**
+         * @param string $module_name
+         *
+         * @return self|false
+         */
+        public static function getInstanceByName($module_name) {}
+
+        /**
+         * @param string $id
+         * @param array<string, mixed> $parameters
+         * @param string|null $domain
+         * @param string|null $locale
+         *
+         * @return string
+         */
+        protected function trans($id, array $parameters = [], $domain = null, $locale = null) {}
+    }
+}

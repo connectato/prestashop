@@ -1,0 +1,22 @@
+# php-dev-tools' module extension, with our own stub (tests/phpstan/Module.stub)
+# in place of its Module and Tab stubs.
+parameters:
+    level: max
+    # The shipped code runs from PHP 7.2.5 (PrestaShop 8.0) to 8.5.
+    phpVersion:
+        min: 70205
+        max: 80599
+    paths:
+        - connectato.php
+        - src
+        - tests/Unit
+        - tests/Integration
+    bootstrapFiles:
+        - tools/vendor/prestashop/php-dev-tools/phpstan/bootstrap.php
+        - vendor/autoload.php
+    stubFiles:
+        - tests/phpstan/Module.stub
+    dynamicConstantNames:
+        - _PS_VERSION_
+        - _PS_MODE_DEV_
+        - _PS_MODE_DEMO_

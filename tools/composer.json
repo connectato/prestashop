@@ -1,0 +1,19 @@
+{
+    "name": "connectato/prestashop-tools",
+    "description": "Development tools of the module, kept out of its own vendor",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^9.6",
+        "prestashop/autoindex": "^2.1",
+        "prestashop/php-dev-tools": "^5.0"
+    },
+    "config": {
+        "platform": {
+            "php": "8.4"
+        },
+        "sort-packages": true
+    }
+}

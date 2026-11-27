@@ -1,0 +1,35 @@
+{
+    "name": "connectato/prestashop",
+    "description": "Connectato for PrestaShop: delivery options, pickup point map and order sync",
+    "type": "prestashop-module",
+    "license": "proprietary",
+    "authors": [
+        {
+            "name": "Connectato",
+            "email": "connectato@proton.me"
+        }
+    ],
+    "require": {
+        "php": ">=7.2.5",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Connectato\\PrestaShop\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Connectato\\PrestaShop\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "7.2.5"
+        },
+        "prepend-autoloader": false,
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

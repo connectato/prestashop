@@ -1,0 +1,74 @@
+# Two development shops sharing one MySQL: the oldest supported pair
+# (PrestaShop 8.0 on PHP 7.2) and the newest (PrestaShop 9.2 on PHP 8.5).
+# The module folder is mounted into both, so a change is live in each.
+name: connectato-prestashop
+
+x-shop: &shop
+  depends_on:
+    mysql:
+      condition: service_healthy
+  healthcheck:
+    # Apache starts only after the install, so any answer means ready (the
+    # shop redirects to its public domain, which the container cannot reach).
+    test: ["CMD", "php", "-r", "exit(@file_get_contents('http://localhost/', false, stream_context_create(['http' => ['follow_location' => 0]])) === false ? 1 : 0);"]
+    interval: 10s
+    start_period: 600s
+
+x-shop-env: &shop-env
+  DB_SERVER: mysql
+  DB_USER: root
+  DB_PASSWD: prestashop
+  PS_INSTALL_AUTO: 1
+  PS_DEV_MODE: 1
+  PS_FOLDER_ADMIN: admin-dev
+  PS_FOLDER_INSTALL: install-dev
+  PS_LANGUAGE: en
+  PS_COUNTRY: RO
+  ADMIN_MAIL: admin@connectato.test
+  ADMIN_PASSWD: connectato
+
+services:
+  mysql:
+    image: mysql:8.0
+    # PHP 7.2's mysql drivers speak only the native password plugin.
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: prestashop
+    volumes:
+      - mysql:/var/lib/mysql
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pprestashop"]
+      interval: 5s
+      retries: 30
+
+  ps8:
+    <<: *shop
+    image: prestashop/prestashop:8.0.5-7.2-apache
+    environment:
+      <<: *shop-env
+      DB_NAME: ps8
+      PS_DOMAIN: localhost:8081
+    ports:
+      - "8081:80"
+    volumes:
+      - ps8:/var/www/html
+      - ..:/var/www/html/modules/connectato
+
+  ps9:
+    <<: *shop
+    image: prestashop/prestashop:9.2.1-8.5
+    environment:
+      <<: *shop-env
+      DB_NAME: ps9
+      PS_DOMAIN: localhost:8091
+    ports:
+      - "8091:80"
+    volumes:
+      - ps9:/var/www/html
+      - ..:/var/www/html/modules/connectato
+
+volumes:
+  mysql:
+  ps8:
+  ps9:

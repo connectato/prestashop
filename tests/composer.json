@@ -1,0 +1,9 @@
+{
+    "name": "connectato/prestashop-tests",
+    "description": "The test runner, resolved for the PHP of the shop it runs in",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "phpunit/phpunit": "^8.5.40 || ^9.6"
+    }
+}

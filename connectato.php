@@ -1,0 +1,112 @@
+<?php
+
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
+require_once __DIR__ . '/vendor/autoload.php';
+
+use Connectato\PrestaShop\Hook\Hookable;
+use Connectato\PrestaShop\Install\Installer;
+use Connectato\PrestaShop\Support\Container;
+use Connectato\PrestaShop\Support\Services;
+
+/**
+ * The module's entry point, kept thin: PrestaShop's metadata, install and
+ * uninstall, and the carrier contract. Every hook is answered by its own
+ * class (Hook\HookRegistry), reached through Hookable.
+ */
+class Connectato extends CarrierModule
+{
+    use Hookable;
+
+    /** @var int|null set by PrestaShop before it asks a carrier's price */
+    public $id_carrier;
+
+    /** @var Container|null */
+    private $container;
+
+    public function __construct()
+    {
+        $this->name = 'connectato';
+        $this->tab = 'shipping_logistics';
+        $this->version = '0.1.0';
+        $this->author = 'Connectato';
+        $this->need_instance = 0;
+        $this->ps_versions_compliancy = ['min' => '8.0.0', 'max' => '9.99.99'];
+        $this->bootstrap = true;
+
+        parent::__construct();
+
+        $this->displayName = 'Connectato';
+        $this->description = $this->trans(
+            'Delivery options, the pickup point map and order sync from Connectato.',
+            [],
+            'Modules.Connectato.Admin'
+        );
+    }
+
+    /**
+     * @return bool
+     */
+    public function isUsingNewTranslationSystem()
+    {
+        return true;
+    }
+
+    /**
+     * @return bool
+     */
+    public function install()
+    {
+        return parent::install() && $this->service(Installer::class)->install();
+    }
+
+    /**
+     * @return bool
+     */
+    public function uninstall()
+    {
+        return $this->service(Installer::class)->uninstall() && parent::uninstall();
+    }
+
+    /**
+     * No carrier of ours is offered yet: none exists before the store is
+     * connected and its delivery options are read.
+     *
+     * @param Cart $params
+     * @param float $shipping_cost
+     *
+     * @return float|false
+     */
+    public function getOrderShippingCost($params, $shipping_cost)
+    {
+        return false;
+    }
+
+    /**
+     * @param Cart $params
+     *
+     * @return float|false
+     */
+    public function getOrderShippingCostExternal($params)
+    {
+        return $this->getOrderShippingCost($params, 0.0);
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $id
+     *
+     * @return T
+     */
+    public function service($id)
+    {
+        if ($this->container === null) {
+            $this->container = new Container(Services::factories($this));
+        }
+
+        return $this->container->get($id);
+    }
+}

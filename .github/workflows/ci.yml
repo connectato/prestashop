@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Every shipped file parses
+        run: find connectato.php src -name '*.php' -print0 | xargs -0 -n1 php -l
+
+  style:
+    name: Code style
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - run: composer install --no-interaction --no-progress -d tools
+      - run: tools/vendor/bin/php-cs-fixer fix --dry-run --diff
+
+  shop:
+    name: PrestaShop ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - 8.0.5-7.2-apache
+          - 8.1.7-8.1-apache
+          - 8.2.9-8.1-apache
+          - 9.0.3-8.4
+          - 9.1.5-8.5
+          - 9.2.1-8.5
+    env:
+      PS_IMAGE: prestashop/prestashop:${{ matrix.image }}
+      COMPOSE_FILE: docker/compose.ci.yml
+      SHOPS: shop
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the shop
+        run: make up
+      - name: Dependencies
+        run: make deps
+      - name: PHPStan
+        run: make phpstan
+      - name: Tests
+        run: make test
+      - name: Install and uninstall through the console
+        run: |
+          docker compose -f "$COMPOSE_FILE" exec -T -w /var/www/html shop php bin/console prestashop:module install connectato
+          docker compose -f "$COMPOSE_FILE" exec -T -w /var/www/html shop php bin/console prestashop:module uninstall connectato
+      - name: Shop logs
+        if: failure()
+        run: docker compose -f "$COMPOSE_FILE" logs shop
