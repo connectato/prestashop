@@ -110,6 +110,7 @@ final class PointChange
         if ($row === null) {
             // An order placed without one (in the back office, say): its row from the option it is.
             $row = new ConnectatoDelivery();
+            $row->id_shop = (int) $order->id_shop;
             $row->id_order = (int) $order->id;
             $row->id_cart = (int) $order->id_cart;
             $row->option_id = $option->id();

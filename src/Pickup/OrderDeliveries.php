@@ -28,6 +28,7 @@ final class OrderDeliveries
         );
         $delivery = new ConnectatoDelivery(is_numeric($id) ? (int) $id : null);
 
+        $delivery->id_shop = (int) $order->id_shop;
         $delivery->id_order = (int) $order->id;
         $delivery->id_cart = (int) $order->id_cart;
         $delivery->option_id = $option->id();

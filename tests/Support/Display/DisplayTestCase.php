@@ -97,6 +97,7 @@ abstract class DisplayTestCase extends CarriersTestCase
 
         if ($withRow) {
             $row = new ConnectatoDelivery();
+            $row->id_shop = (int) $order->id_shop;
             $row->id_order = (int) $order->id;
             $row->id_cart = (int) $order->id_cart;
             $row->option_id = $optionId;

@@ -36,6 +36,7 @@ final class DeliveryFeature extends BaseFeature
     {
         return [new Table(ConnectatoDelivery::TABLE, '
             `id_connectato_delivery` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            `id_shop` INT UNSIGNED NOT NULL,
             `id_order` INT UNSIGNED NOT NULL,
             `id_cart` INT UNSIGNED NOT NULL,
             `option_id` VARCHAR(64) NOT NULL DEFAULT \'\',
@@ -54,7 +55,8 @@ final class DeliveryFeature extends BaseFeature
             `date_upd` DATETIME NOT NULL,
             PRIMARY KEY (`id_connectato_delivery`),
             UNIQUE KEY `id_order` (`id_order`),
-            KEY `id_cart` (`id_cart`)
+            KEY `id_cart` (`id_cart`),
+            KEY `id_shop` (`id_shop`)
         ')];
     }
 }

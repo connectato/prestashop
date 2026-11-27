@@ -51,6 +51,7 @@ final class WebserviceResourceTest extends IntegrationTestCase
         $orderId = (int) $order['id_order'];
         $this->orderId = $orderId;
         $delivery = new ConnectatoDelivery();
+        $delivery->id_shop = $this->shopId();
         $delivery->id_order = $orderId;
         $delivery->id_cart = (int) $order['id_cart'];
         $delivery->option_id = 'dlo_01JZ0000000000000000000000';
@@ -80,6 +81,34 @@ final class WebserviceResourceTest extends IntegrationTestCase
         self::assertSame('sameday', $row['carriers']);
         self::assertSame('1234', $row['point_carrier_point_id']);
         self::assertSame('easybox Mega Image Dorobanti', $row['point_name']);
+    }
+
+    public function testAKeyReadsOnlyItsOwnShopsRows(): void
+    {
+        $order = \Db::getInstance()->getRow(
+            'SELECT o.`id_order`, o.`id_cart` FROM `' . _DB_PREFIX_ . 'orders` o
+            LEFT JOIN `' . _DB_PREFIX_ . ConnectatoDelivery::TABLE . '` d ON d.`id_order` = o.`id_order`
+            WHERE d.`id_order` IS NULL AND o.`id_shop` = ' . (int) $this->shopId() . ' ORDER BY o.`id_order`'
+        );
+        self::assertIsArray($order);
+        self::assertIsNumeric($order['id_order']);
+        self::assertIsNumeric($order['id_cart']);
+        $this->orderId = (int) $order['id_order'];
+
+        // A row of another shop of the multistore: this shop's key never reads it.
+        $delivery = new ConnectatoDelivery();
+        $delivery->id_shop = 999;
+        $delivery->id_order = $this->orderId;
+        $delivery->id_cart = (int) $order['id_cart'];
+        $delivery->option_id = 'dlo_01JZ0000000000000000000000';
+        $delivery->kind = 'address';
+        $delivery->carriers = 'fancourier';
+        self::assertTrue($delivery->add());
+
+        $response = ShopHttp::send('GET', '/api/connectato_deliveries?display=full&output_format=JSON&filter[id_order]=[' . $this->orderId . ']', [], '', $this->key);
+
+        self::assertSame(200, $response->status());
+        self::assertSame([], $response->json()['connectato_deliveries'] ?? []);
     }
 
     public function testTheResourceIsReadOnly(): void
