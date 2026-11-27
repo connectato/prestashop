@@ -1,3 +1,6 @@
+includes:
+    - tools/vendor/phpstan/phpstan-phpunit/extension.neon
+
 # php-dev-tools' module extension, with our own stub (tests/phpstan/Module.stub)
 # in place of its Module and Tab stubs.
 parameters:
@@ -11,6 +14,7 @@ parameters:
         - src
         - tests/Unit
         - tests/Integration
+        - tests/Support
     bootstrapFiles:
         - tools/vendor/prestashop/php-dev-tools/phpstan/bootstrap.php
         - vendor/autoload.php

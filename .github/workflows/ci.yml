@@ -70,8 +70,8 @@ jobs:
         run: make test
       - name: Install and uninstall through the console
         run: |
-          docker compose -f "$COMPOSE_FILE" exec -T -w /var/www/html shop php bin/console prestashop:module install connectato
-          docker compose -f "$COMPOSE_FILE" exec -T -w /var/www/html shop php bin/console prestashop:module uninstall connectato
+          docker compose -f "$COMPOSE_FILE" exec -T -u www-data -w /var/www/html shop php bin/console prestashop:module install connectato
+          docker compose -f "$COMPOSE_FILE" exec -T -u www-data -w /var/www/html shop php bin/console prestashop:module uninstall connectato
       - name: Shop logs
         if: failure()
         run: docker compose -f "$COMPOSE_FILE" logs shop

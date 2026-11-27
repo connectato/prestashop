@@ -8,13 +8,20 @@ MODULE := /var/www/html/modules/connectato
 TOOLS := docker run --rm -v "$(CURDIR)":/app -w /app -u $$(id -u):$$(id -g) composer:2
 SHIPPED := connectato.php src
 
-.PHONY: up down vendor test-deps deps test lint phpstan cs cs-fix check
+.PHONY: up down tunnel tunnel-stop vendor test-deps deps test lint phpstan cs cs-fix check
 
 up: vendor
 	$(COMPOSE) up -d --wait --wait-timeout 900
 
 down:
 	$(COMPOSE) down
+
+## A shop opened to a Connectato on this machine: make tunnel SHOP=ps9 (docker/tunnel.sh).
+tunnel: vendor
+	docker/tunnel.sh start $(SHOP)
+
+tunnel-stop:
+	docker/tunnel.sh stop
 
 ## The module's autoloader and the tools: before the shops start, since a
 ## shop's install loads every module on disk.
@@ -31,11 +38,14 @@ test-deps:
 
 deps: vendor test-deps
 
-## Unit and integration tests in both shops.
+## Unit and integration tests in both shops. The module is installed first, in
+## a process of its own: PrestaShop caches a request's hook list, so a module
+## installed inside the test run would not reach its own hooks.
 test:
 	@for shop in $(SHOPS); do \
 		echo "== $$shop"; \
-		$(COMPOSE) exec -T -w $(MODULE) $$shop php tests/vendor-$$shop/bin/phpunit -c tests/phpunit.xml || exit 1; \
+		$(COMPOSE) exec -T -u www-data -w /var/www/html $$shop php bin/console prestashop:module install connectato > /dev/null || exit 1; \
+		$(COMPOSE) exec -T -u www-data -w $(MODULE) $$shop php tests/vendor-$$shop/bin/phpunit -c tests/phpunit.xml || exit 1; \
 	done
 
 ## Every shipped file parses on the oldest PHP (ps8) and the newest (ps9).

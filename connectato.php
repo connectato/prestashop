@@ -6,6 +6,7 @@ if (!defined('_PS_VERSION_')) {
 
 require_once __DIR__ . '/vendor/autoload.php';
 
+use Connectato\PrestaShop\Admin\ConfigurationPage;
 use Connectato\PrestaShop\Hook\Hookable;
 use Connectato\PrestaShop\Install\Installer;
 use Connectato\PrestaShop\Support\Container;
@@ -68,6 +69,16 @@ class Connectato extends CarrierModule
     public function uninstall()
     {
         return $this->service(Installer::class)->uninstall() && parent::uninstall();
+    }
+
+    /**
+     * The module's page in the back office.
+     *
+     * @return string
+     */
+    public function getContent()
+    {
+        return $this->service(ConfigurationPage::class)->render();
     }
 
     /**

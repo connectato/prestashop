@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="admin" source-language="en-US" target-language="ro-RO" datatype="plaintext">
+    <body>
+      <trans-unit id="f39979e99656561342e154e34f0bdb30">
+        <source>Delivery options, the pickup point map and order sync from Connectato.</source>
+        <target>Opțiunile de livrare, harta punctelor de ridicare și sincronizarea comenzilor din Connectato.</target>
+      </trans-unit>
+      <trans-unit id="a119e6ecd0c1d52326e04281378130e6">
+        <source>No shop is selected: the connection to Connectato is set per shop.</source>
+        <target>Niciun magazin nu este selectat: conexiunea la Connectato se setează pentru fiecare magazin.</target>
+      </trans-unit>
+      <trans-unit id="0bce00dad439ecc6458ec2460c3c4aa6">
+        <source>The form expired.</source>
+        <target>Formularul a expirat.</target>
+      </trans-unit>
+      <trans-unit id="dec55b17956016af74c3c5072d5139c0">
+        <source>The shop was disconnected from Connectato and its Webservice key deleted.</source>
+        <target>Magazinul a fost deconectat de la Connectato, iar cheia Webservice a fost ștearsă.</target>
+      </trans-unit>
+      <trans-unit id="16224d0dc0f867247ebcb09bc96e090b">
+        <source>The shop is connected to Connectato.</source>
+        <target>Magazinul este conectat la Connectato.</target>
+      </trans-unit>
+      <trans-unit id="ee93ae5de075a3348bcd5f14a2d4c51b">
+        <source>The connection request expired or was already used.</source>
+        <target>Cererea de conectare a expirat sau a fost deja folosită.</target>
+      </trans-unit>
+      <trans-unit id="08f1f785bc668f7b35b4260d0aceb576">
+        <source>The Webservice key for Connectato could not be created.</source>
+        <target>Cheia Webservice pentru Connectato nu a putut fi creată.</target>
+      </trans-unit>
+      <trans-unit id="1a3e2d1fd9bdf0498caeb17f72612db9">
+        <source>Connectato could not be reached.</source>
+        <target>Connectato nu a putut fi contactat.</target>
+      </trans-unit>
+      <trans-unit id="2fb330ddd40712927673fb26e30e0000">
+        <source>Connectato refused the connection: %reason%</source>
+        <target>Connectato a refuzat conectarea: %reason%</target>
+      </trans-unit>
+      <trans-unit id="cc5e348ae249403183341f0627ff515e">
+        <source>The shop is not connected.</source>
+        <target>Magazinul nu este conectat.</target>
+      </trans-unit>
+      <trans-unit id="a534cad4060f2115e5514ef47b75a2bf">
+        <source>The connection works.</source>
+        <target>Conexiunea funcționează.</target>
+      </trans-unit>
+      <trans-unit id="29912a14e77a3d53d27c670cff84bf3e">
+        <source>Connectato refused this shop (HTTP %status%).</source>
+        <target>Connectato a refuzat acest magazin (HTTP %status%).</target>
+      </trans-unit>
+      <trans-unit id="7c196e38675ad7e4fb579e3bd1b05605">
+        <source>Connection to Connectato</source>
+        <target>Conexiunea la Connectato</target>
+      </trans-unit>
+      <trans-unit id="2ec0d16e4ca169baedb9b2d50ec5c6d7">
+        <source>Connected</source>
+        <target>Conectat</target>
+      </trans-unit>
+      <trans-unit id="fc7340bd2159c1d6885083574a4a06e9">
+        <source>Delivery options, their prices and the pickup point map are set in Connectato, for this shop:</source>
+        <target>Opțiunile de livrare, prețurile lor și harta punctelor de ridicare se setează în Connectato, pentru acest magazin:</target>
+      </trans-unit>
+      <trans-unit id="296e377fcf7901229995a613316c0532">
+        <source>Store ID in Connectato:</source>
+        <target>ID-ul magazinului în Connectato:</target>
+      </trans-unit>
+      <trans-unit id="7b277018e43d41bc445731092b91547d">
+        <source>Not connected</source>
+        <target>Neconectat</target>
+      </trans-unit>
+      <trans-unit id="c395a437325afb6b569a9c9efca697ac">
+        <source>The connection is made in Connectato: sign in, pick the organization, then back to this page.</source>
+        <target>Conectarea se face în Connectato: autentificare, alegerea organizației, apoi revenirea în această pagină.</target>
+      </trans-unit>
+      <trans-unit id="7e4738cea2444317cb2b4d906013a82b">
+        <source>On connecting, the module creates a Webservice key that only reads the orders and their delivery, and updates their status and tracking number.</source>
+        <target>La conectare, modulul creează o cheie Webservice care doar citește comenzile și livrarea lor și actualizează statusul și numărul de urmărire.</target>
+      </trans-unit>
+      <trans-unit id="660fc9e01f52fb7f8a715e51167c4f8d">
+        <source>Test the connection</source>
+        <target>Testează conexiunea</target>
+      </trans-unit>
+      <trans-unit id="1fb39000b067361779fa39870edf61bf">
+        <source>Disconnect this shop from Connectato? Its orders stop reaching Connectato until it is connected again.</source>
+        <target>Deconectezi magazinul de la Connectato? Comenzile nu mai ajung în Connectato până la o nouă conectare.</target>
+      </trans-unit>
+      <trans-unit id="42ae25231906c83927831e0ef7c317ac">
+        <source>Disconnect</source>
+        <target>Deconectează</target>
+      </trans-unit>
+      <trans-unit id="49ab28040dfa07f53544970c6d147e1e">
+        <source>Connect</source>
+        <target>Conectează</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

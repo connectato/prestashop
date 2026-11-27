@@ -21,7 +21,9 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Connectato\\PrestaShop\\Tests\\": "tests/"
+            "Connectato\\PrestaShop\\Tests\\Unit\\": "tests/Unit/",
+            "Connectato\\PrestaShop\\Tests\\Integration\\": "tests/Integration/",
+            "Connectato\\PrestaShop\\Tests\\Support\\": "tests/Support/"
         }
     },
     "config": {

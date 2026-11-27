@@ -6,10 +6,14 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
+use Connectato\PrestaShop\Connection\ShopSettings;
+use Connectato\PrestaShop\Connection\WebserviceAccess;
 use Connectato\PrestaShop\Hook\HookRegistry;
 
 /**
- * What the module adds to the shop on install and takes away on uninstall.
+ * What the module adds to the shop on install and takes away on uninstall:
+ * its tables, its hooks, and on the way out the Webservice keys it created
+ * and every value it kept.
  */
 final class Installer
 {
@@ -19,10 +23,22 @@ final class Installer
     /** @var HookRegistry */
     private $hooks;
 
-    public function __construct(\Module $module, HookRegistry $hooks)
+    /** @var Schema */
+    private $schema;
+
+    /** @var ShopSettings */
+    private $settings;
+
+    /** @var WebserviceAccess */
+    private $webservice;
+
+    public function __construct(\Module $module, HookRegistry $hooks, Schema $schema, ShopSettings $settings, WebserviceAccess $webservice)
     {
         $this->module = $module;
         $this->hooks = $hooks;
+        $this->schema = $schema;
+        $this->settings = $settings;
+        $this->webservice = $webservice;
     }
 
     /**
@@ -30,7 +46,7 @@ final class Installer
      */
     public function install()
     {
-        return $this->registerHooks();
+        return $this->schema->create() && $this->registerHooks();
     }
 
     /**
@@ -38,7 +54,15 @@ final class Installer
      */
     public function uninstall()
     {
-        return true;
+        foreach (\Shop::getShops(false, null, true) as $shopId) {
+            if (is_numeric($shopId)) {
+                $this->webservice->revoke((int) $shopId);
+            }
+        }
+
+        $this->settings->deleteAll();
+
+        return $this->schema->drop();
     }
 
     /**

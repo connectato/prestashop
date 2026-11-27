@@ -16,7 +16,9 @@ use Connectato\PrestaShop\Support\Container;
 final class HookRegistry
 {
     /** @var array<string, class-string<HookHandler>> hook name => its handler */
-    public const HANDLERS = [];
+    public const HANDLERS = [
+        'addWebserviceResources' => Webservice\AddWebserviceResources::class,
+    ];
 
     /** @var Container */
     private $container;

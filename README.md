@@ -18,3 +18,5 @@ make check   # lint, code style, PHPStan, tests in both shops
 ```
 
 The shops answer on http://localhost:8081 and http://localhost:8091 (back office at `/admin-dev`).
+
+To connect a shop to a Connectato running on this machine: `make tunnel SHOP=ps9`, then `make tunnel-stop`.

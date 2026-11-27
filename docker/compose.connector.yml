@@ -1,0 +1,50 @@
+# Added to compose.yml by `make tunnel`: the shops talk to a Connectato
+# running on this machine (the connector repository's Sail, port 4040).
+#
+# - Connectato reaches a shop through a public HTTPS tunnel (the `tunnel`
+#   service), as it reaches any real shop: its guard against private
+#   addresses stays on.
+# - A shop reaches Connectato through a forwarder sharing its network: the
+#   shop's own 127.0.0.1:4040 is the Mac's port 4040, so Connectato's local
+#   names (`*.connectato.localhost`) work inside the shop as in the browser.
+
+x-local-connectato: &local-connectato
+  CONNECTATO_APP_URL: http://connectato.localhost:4040
+  CONNECTATO_API_URL: http://api.connectato.localhost:4040
+
+x-loopback-names: &loopback-names
+  - connectato.localhost:127.0.0.1
+  - api.connectato.localhost:127.0.0.1
+  - host.docker.internal:host-gateway
+
+x-forwarder: &forwarder
+  image: alpine/socat:1.8.1.3
+  command: TCP-LISTEN:4040,fork,reuseaddr,bind=127.0.0.1 TCP:host.docker.internal:4040
+  restart: unless-stopped
+
+x-behind-tunnel: &behind-tunnel
+  - ./apache/forwarded-https.conf:/etc/apache2/conf-enabled/forwarded-https.conf:ro
+
+services:
+  ps8:
+    environment: *local-connectato
+    extra_hosts: *loopback-names
+    volumes: *behind-tunnel
+
+  ps9:
+    environment: *local-connectato
+    extra_hosts: *loopback-names
+    volumes: *behind-tunnel
+
+  ps8-connectato:
+    <<: *forwarder
+    network_mode: service:ps8
+
+  ps9-connectato:
+    <<: *forwarder
+    network_mode: service:ps9
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.11.2
+    profiles: [tunnel]
+    command: tunnel --no-autoupdate --url http://${TUNNEL_SHOP:-ps9}:80

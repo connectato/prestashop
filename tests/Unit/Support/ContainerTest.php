@@ -9,18 +9,18 @@ final class ContainerTest extends TestCase
 {
     public function testBuildsAServiceOnceOnFirstUse(): void
     {
-        $built = 0;
+        $built = new \ArrayObject();
         $container = new Container([
-            \stdClass::class => static function () use (&$built) {
-                ++$built;
+            \stdClass::class => static function () use ($built) {
+                $built->append(true);
 
                 return new \stdClass();
             },
         ]);
 
-        self::assertSame(0, $built);
+        self::assertCount(0, $built);
         self::assertSame($container->get(\stdClass::class), $container->get(\stdClass::class));
-        self::assertSame(1, $built);
+        self::assertCount(1, $built);
     }
 
     public function testRefusesAServiceNotRegistered(): void

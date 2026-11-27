@@ -11,6 +11,21 @@ namespace {
 
     use PrestaShop\PrestaShop\Core\Module\ModuleInterface;
 
+    /**
+     * @param string $string
+     *
+     * @return string
+     */
+    function bqSQL($string) {}
+
+    /**
+     * @param string $string
+     * @param bool $htmlOK
+     *
+     * @return string
+     */
+    function pSQL($string, $htmlOK = false) {}
+
     class Module extends ModuleCore
     {
     }
