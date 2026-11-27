@@ -9,6 +9,7 @@ if (!defined('_PS_VERSION_')) {
 use Connectato\PrestaShop\Carriers\CarriersFeature;
 use Connectato\PrestaShop\Connection\ConnectionFeature;
 use Connectato\PrestaShop\Delivery\DeliveryFeature;
+use Connectato\PrestaShop\Display\DisplayFeature;
 use Connectato\PrestaShop\Events\EventsFeature;
 use Connectato\PrestaShop\Prices\PricesFeature;
 use Connectato\PrestaShop\Status\StatusFeature;
@@ -32,6 +33,7 @@ final class Features
             new CarriersFeature(),
             new PricesFeature(),
             new EventsFeature(),
+            new DisplayFeature(),
         ];
 
         // The GitHub build's own update: the Addons build ships without src/Update.

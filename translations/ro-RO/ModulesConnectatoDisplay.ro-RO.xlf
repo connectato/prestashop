@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="display" source-language="en-US" target-language="ro-RO" datatype="plaintext">
+    <body>
+      <trans-unit id="065ab3a28ca4f16f55f103adc7d0226f">
+        <source>Delivery</source>
+        <target>Livrare</target>
+      </trans-unit>
+      <trans-unit id="ee5c5839980b47f1893220655a3de0fb">
+        <source>Pickup point</source>
+        <target>Punct de ridicare</target>
+      </trans-unit>
+      <trans-unit id="46ed6ee3f5867c037d5ac072a77240e3">
+        <source>Delivery:</source>
+        <target>Livrare:</target>
+      </trans-unit>
+      <trans-unit id="4e5696a0792b88af51c46c4f67e59e18">
+        <source>Pickup point:</source>
+        <target>Punct de ridicare:</target>
+      </trans-unit>
+      <trans-unit id="bef124aa8b48ea7b7fb0663334a81734">
+        <source>Delivery through Connectato</source>
+        <target>Livrare prin Connectato</target>
+      </trans-unit>
+      <trans-unit id="19dfe063714422004b75043eaf74c9b8">
+        <source>Delivery option</source>
+        <target>Opțiunea de livrare</target>
+      </trans-unit>
+      <trans-unit id="43bb9fd377a052ff4f755319bcb15c2c">
+        <source>Couriers:</source>
+        <target>Curieri:</target>
+      </trans-unit>
+      <trans-unit id="1ad87b64e9c9ea013c9c353a95e41277">
+        <source>No pickup point is chosen.</source>
+        <target>Nu este ales niciun punct de ridicare.</target>
+      </trans-unit>
+      <trans-unit id="ab7d08e783dee9b99d9f88fe64d42d13">
+        <source>Change the pickup point</source>
+        <target>Schimbarea punctului de ridicare</target>
+      </trans-unit>
+      <trans-unit id="723b86a0bd8ddaa277e7d898ad0ab46c">
+        <source>The shop is not connected to Connectato: the point cannot be changed here.</source>
+        <target>Magazinul nu este conectat la Connectato: punctul nu poate fi schimbat aici.</target>
+      </trans-unit>
+      <trans-unit id="d47af26d3cd7e57111fa392b58e0f6b1">
+        <source>The delivery option is no longer in Connectato: the point cannot be changed here.</source>
+        <target>Opțiunea de livrare nu mai există în Connectato: punctul nu poate fi schimbat aici.</target>
+      </trans-unit>
+      <trans-unit id="5f082ca59815b204ba558a24ad06a90f">
+        <source>The pickup point map is not available: the point cannot be changed here.</source>
+        <target>Harta punctelor de ridicare nu este disponibilă: punctul nu poate fi schimbat aici.</target>
+      </trans-unit>
+      <trans-unit id="a74962eda239a645036619612f73024b">
+        <source>The point could not be saved.</source>
+        <target>Punctul nu a putut fi salvat.</target>
+      </trans-unit>
+      <trans-unit id="0bce00dad439ecc6458ec2460c3c4aa6">
+        <source>The form expired.</source>
+        <target>Formularul a expirat.</target>
+      </trans-unit>
+      <trans-unit id="3df994f8f927fd1d7daf01e088b1fbdf">
+        <source>The account may not edit orders.</source>
+        <target>Contul nu are dreptul de a modifica comenzi.</target>
+      </trans-unit>
+      <trans-unit id="7954a0da7d4dfb81fd4902a9e13dbabc">
+        <source>The account may not edit orders of this shop.</source>
+        <target>Contul nu are dreptul de a modifica comenzile acestui magazin.</target>
+      </trans-unit>
+      <trans-unit id="49b4696f701887468750ff4c93bb7ca9">
+        <source>The order is not delivered through Connectato.</source>
+        <target>Comanda nu este livrată prin Connectato.</target>
+      </trans-unit>
+      <trans-unit id="ad66335d2288bfc0cb3d82931fb55e72">
+        <source>The order's delivery option is not to a pickup point.</source>
+        <target>Opțiunea de livrare a comenzii nu este la un punct de ridicare.</target>
+      </trans-unit>
+      <trans-unit id="ef2d2442247acb9b534dac0838b8b103">
+        <source>The point is not valid.</source>
+        <target>Punctul nu este valid.</target>
+      </trans-unit>
+      <trans-unit id="3833a67a221c306c04be2a2590b3270b">
+        <source>The point's courier is not one of the option's couriers.</source>
+        <target>Curierul punctului nu este unul dintre curierii opțiunii.</target>
+      </trans-unit>
+      <trans-unit id="d51b87f4392d5e4ea04cd7a626af7d67">
+        <source>The order already has this pickup point.</source>
+        <target>Comanda are deja acest punct de ridicare.</target>
+      </trans-unit>
+      <trans-unit id="5f61c5220e2a8a51dd6d0a46532d993b">
+        <source>The pickup point was changed.</source>
+        <target>Punctul de ridicare a fost schimbat.</target>
+      </trans-unit>
+      <trans-unit id="b70949af023358af8e137bd7f5251c96">
+        <source>Choose the pickup point</source>
+        <target>Alegerea punctului de ridicare</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>
