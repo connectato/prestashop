@@ -23,6 +23,9 @@ abstract class IntegrationTestCase extends TestCase
     /** @var array<string, string> */
     private $savedSettings = [];
 
+    /** @var int the context's language before the test, 0 for none */
+    private $savedLanguage = 0;
+
     protected function setUp(): void
     {
         self::assertTrue((bool) \Module::isInstalled('connectato'), 'Install the module before the tests: make test does.');
@@ -34,6 +37,12 @@ abstract class IntegrationTestCase extends TestCase
         $context = \Context::getContext();
         self::assertNotNull($context);
         $context->employee = new \Employee(1);
+
+        // The module's strings are asserted in English, whatever the dev shop's language is (make romanian).
+        $this->savedLanguage = $context->language !== null && is_numeric($context->language->id) ? (int) $context->language->id : 0;
+        $english = (int) \Language::getIdByIso('en');
+        self::assertNotSame(0, $english, 'The shop has English.');
+        $context->language = new \Language($english);
 
         // A shop installed before the code gained a table: never run (a test's clean up would act on what is not there).
         foreach ($module->service(Schema::class)->tables() as $table) {
@@ -52,6 +61,11 @@ abstract class IntegrationTestCase extends TestCase
 
     protected function tearDown(): void
     {
+        $context = \Context::getContext();
+        if ($context !== null && $this->savedLanguage > 0) {
+            $context->language = new \Language($this->savedLanguage);
+        }
+
         // set up stopped before the settings were set aside: nothing of this test to undo.
         if ($this->savedSettings === []) {
             return;

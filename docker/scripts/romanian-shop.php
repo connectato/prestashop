@@ -1,10 +1,11 @@
 <?php
 
 /*
- * Development only: makes the shop a Romanian one, as Connectato's delivery
- * options expect (their prices are in RON): PrestaShop's own Romanian
- * localization pack (its currency, language, taxes, states, units), RON as
- * the default currency, Romanian as the default language.
+ * Development only: gives the shop what a Romanian buyer picks, as
+ * Connectato's delivery options expect (their prices are in RON): PrestaShop's
+ * own Romanian localization pack (its currency, language, taxes, states,
+ * units). The shop's defaults stay (EUR, English): the tests assume them; a
+ * buyer picks RON and Romanian in the shop's selectors.
  *
  * php romanian-shop.php
  */
@@ -36,14 +37,6 @@ if ($currency === 0 || $language === 0) {
     fwrite(STDERR, 'RON or Romanian is missing after the pack.' . PHP_EOL);
     exit(1);
 }
-
-Configuration::updateValue('PS_CURRENCY_DEFAULT', $currency);
-Configuration::updateValue('PS_LANG_DEFAULT', $language);
-Configuration::updateValue('PS_COUNTRY_DEFAULT', (int) Country::getByIso('RO'));
-
-$employee = new Employee(1);
-$employee->id_lang = $language;
-$employee->update();
 
 Tools::clearAllCache();
 

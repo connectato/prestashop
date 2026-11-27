@@ -24,7 +24,7 @@ up: vendor
 down:
 	$(COMPOSE) down
 
-## A shop made Romanian, as Connectato's options expect (RON, Romanian): make romanian SHOP=ps9
+## RON and Romanian added to a shop, its defaults kept: make romanian SHOP=ps9
 romanian:
 	$(COMPOSE) exec -T -u www-data -w /var/www/html $(SHOP) php $(MODULE)/docker/scripts/romanian-shop.php
 
