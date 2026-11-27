@@ -10,7 +10,8 @@
     data-option="{$connectato_pickup.box.option|escape:'html':'UTF-8'}"
     data-save-url="{$connectato_pickup.box.save_url|escape:'html':'UTF-8'}"
     data-token="{$connectato_pickup.box.token|escape:'html':'UTF-8'}"
-    data-not-saved="{$connectato_pickup.not_saved|escape:'html':'UTF-8'}">
+    data-not-saved="{$connectato_pickup.not_saved|escape:'html':'UTF-8'}"
+    data-no-point="{$connectato_pickup.no_point|escape:'html':'UTF-8'}">
     <pickup-point-map
       key="{$connectato_pickup.box.key|escape:'html':'UTF-8'}"
       option="{$connectato_pickup.box.option|escape:'html':'UTF-8'}"

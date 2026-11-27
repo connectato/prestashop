@@ -120,6 +120,32 @@
     });
   }, true);
 
+  // PrestaShop 9.2's one page checkout (ps_onepagecheckout) sends the whole checkout from its own button,
+  // its answer naming no reason when the delivery is refused (the step's check runs there too): the
+  // chosen pickup option's box says it first, and the button waits for a save on its way.
+  document.addEventListener('click', function (event) {
+    var button = event.target instanceof Element ? event.target.closest('#opc-pay-button') : null;
+    var chosen = button ? document.querySelector('#opc-form input[name="delivery_option"]:checked') : null;
+    var option = chosen ? chosen.closest('.js-delivery-option') : null;
+    var box = option ? option.querySelector(BOX) : null;
+    if (!box) {
+      return;
+    }
+
+    var input = box.querySelector('input[type="hidden"]');
+    if (pending.has(box)) {
+      event.preventDefault();
+      event.stopPropagation();
+      pending.get(box).then(function () {
+        button.click();
+      });
+    } else if (!input || input.value === '') {
+      event.preventDefault();
+      event.stopPropagation();
+      say(box, box.getAttribute('data-no-point') || '');
+    }
+  }, true);
+
   // The loader may define its element after the page's load (it can import its code): only a long silence counts.
   window.addEventListener('load', function () {
     if (!window.customElements) {

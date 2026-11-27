@@ -73,6 +73,7 @@ final class ShowMap implements HookHandler
             'box' => $box,
             'unavailable' => $this->texts->mapUnavailable(),
             'not_saved' => $this->texts->notSaved(),
+            'no_point' => $this->texts->noPoint(),
         ]]);
 
         return (string) $this->module->fetch(self::TEMPLATE);
