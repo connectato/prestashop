@@ -78,9 +78,9 @@
         <source>The point is not valid.</source>
         <target>Punctul nu este valid.</target>
       </trans-unit>
-      <trans-unit id="3833a67a221c306c04be2a2590b3270b">
-        <source>The point's courier is not one of the option's couriers.</source>
-        <target>Curierul punctului nu este unul dintre curierii opțiunii.</target>
+      <trans-unit id="1a18855595f3ede2df0b298a1c422ae5">
+        <source>The option does not deliver to this point's courier.</source>
+        <target>Opțiunea nu livrează la curierul acestui punct.</target>
       </trans-unit>
       <trans-unit id="d51b87f4392d5e4ea04cd7a626af7d67">
         <source>The order already has this pickup point.</source>

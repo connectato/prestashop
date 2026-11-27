@@ -30,6 +30,7 @@ final class CarrierMap
             `name` VARCHAR(255) NOT NULL,
             `kind` VARCHAR(32) NOT NULL,
             `couriers` TEXT NOT NULL,
+            `point_carriers` TEXT NOT NULL,
             `fallback_amount` VARCHAR(32) NULL,
             `currency` VARCHAR(3) NOT NULL,
             `position` INT UNSIGNED NOT NULL DEFAULT 0,
@@ -99,6 +100,7 @@ final class CarrierMap
             'couriers' => pSQL((string) json_encode(array_map(static function (Courier $courier) {
                 return $courier->toArray();
             }, $option->couriers())), true),
+            'point_carriers' => pSQL((string) json_encode($option->pointCarriers()), true),
             'fallback_amount' => $option->fallbackAmount() === null ? null : pSQL($option->fallbackAmount()),
             'currency' => pSQL($option->currency()),
             'position' => (int) $position,
@@ -166,6 +168,14 @@ final class CarrierMap
             }
         }
 
+        $pointCarriers = [];
+        $decoded = json_decode(Rows::string($row, 'point_carriers'), true);
+        foreach (is_array($decoded) ? $decoded : [] as $carrier) {
+            if (is_string($carrier)) {
+                $pointCarriers[] = $carrier;
+            }
+        }
+
         return new DeliveryOption(
             Rows::int($row, 'id_shop'),
             Rows::string($row, 'option_id'),
@@ -173,6 +183,7 @@ final class CarrierMap
             Rows::string($row, 'name'),
             Rows::string($row, 'kind'),
             $couriers,
+            $pointCarriers,
             Rows::nullableString($row, 'fallback_amount'),
             Rows::string($row, 'currency')
         );

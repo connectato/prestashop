@@ -32,7 +32,7 @@ final class OrderDeliveries
         $delivery->id_cart = (int) $order->id_cart;
         $delivery->option_id = $option->id();
         $delivery->kind = $option->kind();
-        $delivery->carriers = implode(',', $option->courierCodes());
+        $delivery->carriers = implode(',', $option->deliveryCarriers());
         $delivery->point_ref = $point !== null ? $point->ref() : '';
         $delivery->point_carrier = $point !== null ? $point->carrier() : '';
         $delivery->point_carrier_point_id = $point !== null ? $point->carrierPointId() : '';

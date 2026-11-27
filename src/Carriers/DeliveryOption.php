@@ -36,6 +36,9 @@ final class DeliveryOption
     /** @var list<Courier> */
     private $couriers;
 
+    /** @var list<string> */
+    private $pointCarriers;
+
     /** @var string|null */
     private $fallbackAmount;
 
@@ -49,10 +52,11 @@ final class DeliveryOption
      * @param string $name
      * @param string $kind `address` or `pickup_point`
      * @param list<Courier> $couriers
+     * @param list<string> $pointCarriers the carriers whose points a pickup option's map holds
      * @param string|null $fallbackAmount a 2-decimal amount, null when the option has none
      * @param string $currency ISO 4217
      */
-    public function __construct($shopId, $id, $carrierReference, $name, $kind, array $couriers, $fallbackAmount, $currency)
+    public function __construct($shopId, $id, $carrierReference, $name, $kind, array $couriers, array $pointCarriers, $fallbackAmount, $currency)
     {
         $this->shopId = $shopId;
         $this->id = $id;
@@ -60,6 +64,7 @@ final class DeliveryOption
         $this->name = $name;
         $this->kind = $kind;
         $this->couriers = $couriers;
+        $this->pointCarriers = $pointCarriers;
         $this->fallbackAmount = $fallbackAmount;
         $this->currency = $currency;
     }
@@ -121,13 +126,40 @@ final class DeliveryOption
     }
 
     /**
-     * @return list<string> the couriers' carrier codes, as the order's delivery names them
+     * The couriers' codes as Connectato names the accounts the option ships
+     * through: an aggregator's own (`woot`), not the carrier that transports.
+     *
+     * @return list<string>
      */
     public function courierCodes()
     {
         return array_map(static function (Courier $courier) {
             return $courier->code();
         }, $this->couriers);
+    }
+
+    /**
+     * The carriers whose points a pickup option's map holds, by the code a
+     * point names (who transports: a Woot account reaches Sameday's lockers).
+     * An older Connectato that names none: the couriers' codes.
+     *
+     * @return list<string>
+     */
+    public function pointCarriers()
+    {
+        return $this->pointCarriers !== [] ? $this->pointCarriers : $this->courierCodes();
+    }
+
+    /**
+     * The carriers the order's delivery names (`connectato_delivery.carriers`):
+     * for a pickup option those whose points it reaches, for a door option
+     * its couriers.
+     *
+     * @return list<string>
+     */
+    public function deliveryCarriers()
+    {
+        return $this->isPickupPoint() ? $this->pointCarriers() : $this->courierCodes();
     }
 
     /**

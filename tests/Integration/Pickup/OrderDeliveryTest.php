@@ -4,6 +4,7 @@ namespace Connectato\PrestaShop\Tests\Integration\Pickup;
 
 use Connectato\PrestaShop\Pickup\LastPoints;
 use Connectato\PrestaShop\Tests\Support\Events\TestOrders;
+use Connectato\PrestaShop\Tests\Support\FakeTransport;
 use Connectato\PrestaShop\Tests\Support\Pickup\PickupTestCase;
 use PrestaShop\PrestaShop\Core\Domain\Order\Command\AddOrderFromBackOfficeCommand;
 
@@ -43,6 +44,27 @@ final class OrderDeliveryTest extends PickupTestCase
         }, array_intersect_key($row, array_flip(['option_id', 'kind', 'carriers', 'point_ref', 'point_carrier', 'point_carrier_point_id', 'point_type', 'point_name', 'point_address', 'point_city', 'point_postal_code', 'point_country_code']))));
         self::assertSame((string) $this->cart->id, is_scalar($row['id_cart']) ? (string) $row['id_cart'] : '');
         self::assertSame('sameday:RO:7845', (new LastPoints())->of((int) $this->customer->id), 'the customer\'s last point');
+    }
+
+    public function testAnAggregatorsPickupOrderNamesTheCarriersWhosePointsItReaches(): void
+    {
+        $woot = $this->option('dlo_woot', 'Easybox prin Woot', 'pickup_point', '11.00');
+        $woot['couriers'] = [['code' => 'woot', 'name' => 'Woot', 'logo' => null]];
+        $woot['point_carriers'] = ['sameday'];
+        $this->sync(new FakeTransport($this->optionsAnswer([
+            $this->option('dlo_box', 'Sameday easybox', 'pickup_point', '12.00'),
+            $woot,
+        ], ['key' => self::MAP_KEY, 'script' => 'https://connectato.test/widget/v1/pickup-map.js'])))->sync($this->shopId());
+        $this->forgetWhatThisProcessKeeps();
+
+        $this->choose($this->cart, 'dlo_woot');
+        $this->deliverWith($this->cart, $this->carrierOf('dlo_woot'));
+        $row = self::deliveryRow((int) $this->placeOrder($this->cart)->id);
+
+        self::assertNotNull($row);
+        self::assertSame('dlo_woot', $row['option_id']);
+        self::assertSame('sameday', $row['carriers'], 'who transports, never the account (woot)');
+        self::assertSame('sameday:RO:7845', $row['point_ref']);
     }
 
     public function testADoorOrderNamesItsOptionAndNoPoint(): void

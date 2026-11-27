@@ -119,7 +119,7 @@ final class PointChangeTest extends DisplayTestCase
         $order = $this->orderOn(self::PICKUP, self::POINT);
         $point = ['ref' => 'cargus:RO:C9', 'carrier' => 'cargus', 'carrier_point_id' => 'C9'] + self::NEW_POINT;
 
-        $this->assertRefused('The point\'s courier is not one of the option\'s couriers.', $this->change(new \Employee(1), (int) $order->id, $point), $order);
+        $this->assertRefused('The option does not deliver to this point\'s courier.', $this->change(new \Employee(1), (int) $order->id, $point), $order);
     }
 
     /**

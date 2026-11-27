@@ -4,6 +4,7 @@ namespace Connectato\PrestaShop\Tests\Integration\Pickup;
 
 use Connectato\PrestaShop\Pickup\CartChoices;
 use Connectato\PrestaShop\Pickup\PointChoices;
+use Connectato\PrestaShop\Tests\Support\FakeTransport;
 use Connectato\PrestaShop\Tests\Support\Pickup\PickupTestCase;
 
 /**
@@ -61,6 +62,28 @@ final class PointChoicesTest extends PickupTestCase
         self::assertSame(PointChoices::INVALID_POINT, $choices->choose($this->cart, 'dlo_box', $fan));
         self::assertSame(PointChoices::INVALID_POINT, $choices->choose($this->cart, 'dlo_box', $this->point(['ref' => 'sameday:RO:1'])), 'a malformed point');
         self::assertNull((new CartChoices())->of((int) $this->cart->id, 'dlo_box'));
+    }
+
+    public function testAnAggregatorsOptionTakesThePointsOfTheCarriersItReaches(): void
+    {
+        // Shipping through Woot: Connectato names the account (`woot`) and, apart, the carriers whose points its map holds.
+        $woot = $this->option('dlo_woot', 'Easybox prin Woot', 'pickup_point', '11.00');
+        $woot['couriers'] = [['code' => 'woot', 'name' => 'Woot', 'logo' => null]];
+        $woot['point_carriers'] = ['sameday'];
+        $this->sync(new FakeTransport($this->optionsAnswer([
+            $this->option('dlo_door', 'To the door', 'address', '15.00'),
+            $this->option('dlo_box', 'Sameday easybox', 'pickup_point', '12.00'),
+            $woot,
+        ], ['key' => self::MAP_KEY, 'script' => 'https://connectato.test/widget/v1/pickup-map.js'])))->sync($this->shopId());
+        $this->forgetWhatThisProcessKeeps();
+        $choices = $this->module->service(PointChoices::class);
+
+        self::assertSame(PointChoices::SAVED, $choices->choose($this->cart, 'dlo_woot', $this->point()));
+        self::assertSame(PointChoices::INVALID_POINT, $choices->choose($this->cart, 'dlo_woot', $this->point(['ref' => 'fancourier:RO:F1234', 'carrier' => 'fancourier', 'carrier_point_id' => 'F1234'])));
+
+        $kept = (new CartChoices())->of((int) $this->cart->id, 'dlo_woot');
+        self::assertNotNull($kept);
+        self::assertSame('sameday:RO:7845', $kept->ref());
     }
 
     public function testThePointTheMapNoLongerHoldsGoes(): void

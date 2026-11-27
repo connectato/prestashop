@@ -51,7 +51,7 @@ final class PointChoices
         }
 
         $point = Point::fromPayload($payload);
-        if ($point === null || !in_array($point->carrier(), $option->courierCodes(), true)) {
+        if ($point === null || !in_array($point->carrier(), $option->pointCarriers(), true)) {
             return self::INVALID_POINT;
         }
 

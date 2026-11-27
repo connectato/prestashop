@@ -96,8 +96,8 @@ final class PointChange
             return PointChangeResult::refused($this->trans('The point is not valid.'));
         }
 
-        if (!in_array($point->carrier(), $option->courierCodes(), true)) {
-            return PointChangeResult::refused($this->trans('The point\'s courier is not one of the option\'s couriers.'));
+        if (!in_array($point->carrier(), $option->pointCarriers(), true)) {
+            return PointChangeResult::refused($this->trans('The option does not deliver to this point\'s courier.'));
         }
 
         $current = $delivery->point();
@@ -114,7 +114,7 @@ final class PointChange
             $row->id_cart = (int) $order->id_cart;
             $row->option_id = $option->id();
             $row->kind = $option->kind();
-            $row->carriers = implode(',', $option->courierCodes());
+            $row->carriers = implode(',', $option->deliveryCarriers());
         }
 
         $point->writeTo($row);

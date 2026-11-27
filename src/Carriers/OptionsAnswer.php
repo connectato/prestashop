@@ -113,7 +113,16 @@ final class OptionsAnswer
             $couriers[] = new Courier($courier['code'], $courier['name'], $logo);
         }
 
-        return new DeliveryOption($shopId, $option['id'], 0, trim($option['name']), $option['kind'], $couriers, $fallback, $option['currency']);
+        $pointCarriers = [];
+        foreach (isset($option['point_carriers']) && is_array($option['point_carriers']) ? $option['point_carriers'] : [] as $carrier) {
+            if (!is_string($carrier) || preg_match('/^[a-z0-9_-]{1,64}$/', $carrier) !== 1) {
+                throw new \UnexpectedValueException(sprintf('A point carrier of %s is not a carrier code.', $option['id']));
+            }
+
+            $pointCarriers[] = $carrier;
+        }
+
+        return new DeliveryOption($shopId, $option['id'], 0, trim($option['name']), $option['kind'], $couriers, array_values(array_unique($pointCarriers)), $fallback, $option['currency']);
     }
 
     /**
