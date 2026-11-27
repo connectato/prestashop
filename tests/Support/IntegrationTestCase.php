@@ -4,6 +4,7 @@ namespace Connectato\PrestaShop\Tests\Support;
 
 use Connectato\PrestaShop\Connection\ShopSettings;
 use Connectato\PrestaShop\Connection\WebserviceAccess;
+use Connectato\PrestaShop\Install\Schema;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,6 +35,14 @@ abstract class IntegrationTestCase extends TestCase
         self::assertNotNull($context);
         $context->employee = new \Employee(1);
 
+        // A shop installed before the code gained a table: never run (a test's clean up would act on what is not there).
+        foreach ($module->service(Schema::class)->tables() as $table) {
+            self::assertNotFalse(
+                \Db::getInstance()->getValue("SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = '" . pSQL($table->name()) . "'", false),
+                'The table ' . $table->name() . ' is missing: the module in this shop is older than its code. Install it again.'
+            );
+        }
+
         $settings = new ShopSettings();
         foreach (ShopSettings::KEYS as $key) {
             $this->savedSettings[$key] = $settings->get($key, $this->shopId());
@@ -43,6 +52,11 @@ abstract class IntegrationTestCase extends TestCase
 
     protected function tearDown(): void
     {
+        // set up stopped before the settings were set aside: nothing of this test to undo.
+        if ($this->savedSettings === []) {
+            return;
+        }
+
         $settings = new ShopSettings();
         $made = $settings->get(ShopSettings::WEBSERVICE_ACCOUNT, $this->shopId());
 

@@ -33,8 +33,8 @@ abstract class CarriersTestCase extends IntegrationTestCase
     /** @var array<string, list<array<string, mixed>>> */
     private $setAside = [];
 
-    /** @var int */
-    private $lastCarrierBefore = 0;
+    /** @var int|null the last carrier before the test; null until set up got that far */
+    private $lastCarrierBefore;
 
     /** @var list<\ObjectModel> */
     private $made = [];
@@ -43,13 +43,15 @@ abstract class CarriersTestCase extends IntegrationTestCase
     {
         parent::setUp();
 
+        $last = \Db::getInstance()->getValue('SELECT MAX(`id_carrier`) FROM `' . _DB_PREFIX_ . 'carrier`', false);
+        self::assertIsNumeric($last, 'The shop has no carrier to start from.');
+        $this->lastCarrierBefore = (int) $last;
+
         foreach (self::TABLES as $table => $shopColumn) {
             $where = $this->rowsOf($table);
             $this->setAside[$table] = Rows::of(\Db::getInstance()->executeS('SELECT * FROM `' . _DB_PREFIX_ . $table . '` WHERE ' . $where));
             \Db::getInstance()->delete($table, $where);
         }
-
-        $this->lastCarrierBefore = (int) \Db::getInstance()->getValue('SELECT MAX(`id_carrier`) FROM `' . _DB_PREFIX_ . 'carrier`', false);
     }
 
     protected function tearDown(): void
@@ -196,12 +198,26 @@ abstract class CarriersTestCase extends IntegrationTestCase
      */
     private function deleteCarriersMadeSinceSetUp()
     {
-        $made = '`id_carrier` > ' . $this->lastCarrierBefore;
+        // Set up never noted where the shop's own carriers end: nothing is known to be the test's.
+        if ($this->lastCarrierBefore === null) {
+            return;
+        }
+
+        $made = '`id_carrier` > ' . (int) $this->lastCarrierBefore;
+        $references = Rows::of(\Db::getInstance()->executeS('SELECT DISTINCT `id_reference` FROM `' . _DB_PREFIX_ . 'carrier` WHERE ' . $made . ' AND `id_reference` > ' . (int) $this->lastCarrierBefore));
 
         foreach (['carrier', 'carrier_lang', 'carrier_shop', 'carrier_zone', 'carrier_group', 'carrier_tax_rules_group_shop', 'range_weight', 'range_price', 'delivery', 'cart_rule_carrier'] as $table) {
             \Db::getInstance()->delete($table, $made);
         }
-        \Db::getInstance()->delete('module_carrier', '`id_reference` > ' . $this->lastCarrierBefore);
+
+        $ids = [];
+        foreach ($references as $row) {
+            $ids[] = (int) (is_numeric($row['id_reference']) ? $row['id_reference'] : 0);
+        }
+        if ($ids !== []) {
+            // Only the payment links of carriers the test made, whose references began with them.
+            \Db::getInstance()->delete('module_carrier', '`id_reference` IN (' . implode(',', $ids) . ')');
+        }
 
         \CarrierCore::cleanPositions();
     }

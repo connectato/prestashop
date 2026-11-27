@@ -63,11 +63,12 @@ lint:
 		$(COMPOSE) exec -T -w $(MODULE) $$shop sh -c 'for f in $$(find $(SHIPPED) -name "*.php"); do php -l "$$f" > /dev/null || exit 1; done' || exit 1; \
 	done
 
-## PHPStan at max against each shop's own PrestaShop sources.
+## PHPStan at max against each shop's own PrestaShop sources, as the shops'
+## www-data (uid 33): as root it would leave cache files Apache cannot write.
 phpstan:
 	@for shop in $(SHOPS); do \
 		echo "== $$shop"; \
-		docker run --rm --volumes-from $$($(COMPOSE) ps -q $$shop) -e _PS_ROOT_DIR_=/var/www/html -w $(MODULE) --entrypoint php composer:2 \
+		docker run --rm --volumes-from $$($(COMPOSE) ps -q $$shop) -u 33:33 -e HOME=/tmp -e _PS_ROOT_DIR_=/var/www/html -w $(MODULE) --entrypoint php composer:2 \
 			tools/vendor/bin/phpstan analyse --no-progress --memory-limit=1G || exit 1; \
 	done
 
