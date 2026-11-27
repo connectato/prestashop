@@ -78,6 +78,27 @@ final class ShippingPricesTest extends PricesTestCase
         self::assertSame(13.44, $this->shippingCost($this->cart, $this->door, false));
     }
 
+    public function testTheBuyerPaysConnectatosAmountOnceTheShopsFreeShippingThresholdIsReached(): void
+    {
+        $group = $this->taxGroupForRomania(19.0);
+        $this->door->setTaxRulesGroup((int) $group->id, true);
+        $this->refresher(new FakeTransport($this->quoteAnswer(['dlo_door' => '23.80'])))->refresh($this->cart, time());
+
+        // Either threshold, reached by any cart: PrestaShop 8 then adds no tax to the module's price, 9 does.
+        foreach (['PS_SHIPPING_FREE_PRICE' => '1', 'PS_SHIPPING_FREE_WEIGHT' => '0.001'] as $key => $value) {
+            $before = \Configuration::get($key);
+            \Configuration::updateValue($key, $value);
+            \Cache::clean('*');
+
+            try {
+                self::assertSame(23.80, $this->shippingCost($this->cart, $this->door), $key);
+            } finally {
+                \Configuration::updateValue($key, $before);
+                \Cache::clean('*');
+            }
+        }
+    }
+
     public function testLeavesTheTaxToPrestaShopWhenTaxesAreOffOrFollowTheProducts(): void
     {
         $group = $this->taxGroupForRomania(19.0);

@@ -28,7 +28,11 @@ use Connectato\PrestaShop\Connection\ShopSettings;
  * currency. PrestaShop adds the carrier's tax to what the module returns
  * (Cart::getPackageShippingCostValue), so the module returns the amount
  * before that tax: the buyer pays Connectato's amount whatever tax rule the
- * merchant gives the carrier, and the order records its VAT.
+ * merchant gives the carrier, and the order records its VAT. Except where
+ * PrestaShop 8 adds no tax: once the cart reaches the shop's free shipping
+ * threshold (price or weight), 8.0 to 8.2 return the module's price as it
+ * is (Cart::getPackageShippingCost, 8.2.9 L3821, L3830), so the module
+ * returns the amount with its VAT; 9.0 adds the tax there too.
  */
 final class ShippingPrices
 {
@@ -107,7 +111,7 @@ final class ShippingPrices
      */
     private function beforeTax($amount, \CarrierCore $carrier, \Cart $cart)
     {
-        if (!\Configuration::get('PS_TAX') || \Configuration::get('PS_ATCP_SHIPWRAP')) {
+        if (!\Configuration::get('PS_TAX') || \Configuration::get('PS_ATCP_SHIPWRAP') || $this->freeShippingAddsNoTax($cart)) {
             return $amount;
         }
 
@@ -123,6 +127,32 @@ final class ShippingPrices
         $rate = (float) $carrier->getTaxesRate(\Address::initialize($addressId));
 
         return $rate > 0 ? $amount / (1 + $rate / 100) : $amount;
+    }
+
+    /**
+     * Whether PrestaShop takes the module's price as it is, tax included:
+     * PrestaShop 8 once the cart reaches the shop's free shipping threshold,
+     * judged as Cart::getPackageShippingCost judges it.
+     *
+     * @return bool
+     */
+    private function freeShippingAddsNoTax(\Cart $cart)
+    {
+        if (version_compare(_PS_VERSION_, '9.0.0', '>=')) {
+            return false;
+        }
+
+        $freePrice = (float) \Configuration::get('PS_SHIPPING_FREE_PRICE');
+        if ($freePrice > 0) {
+            $threshold = (float) \Tools::convertPrice($freePrice, \Currency::getCurrencyInstance((int) $cart->id_currency));
+            if ((float) $cart->getOrderTotal(true, \Cart::BOTH_WITHOUT_SHIPPING, null, null, false) >= $threshold) {
+                return true;
+            }
+        }
+
+        $freeWeight = (float) \Configuration::get('PS_SHIPPING_FREE_WEIGHT');
+
+        return $freeWeight > 0 && (float) $cart->getTotalWeight() >= $freeWeight;
     }
 
     /**
