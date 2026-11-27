@@ -6,6 +6,11 @@
         </testsuite>
         <testsuite name="Integration">
             <directory>Integration</directory>
+            <exclude>Integration/InstallTest.php</exclude>
+        </testsuite>
+        <!-- Last: it uninstalls and installs the module again, which the other tests' process would not see. -->
+        <testsuite name="Install">
+            <file>Integration/InstallTest.php</file>
         </testsuite>
     </testsuites>
 </phpunit>
