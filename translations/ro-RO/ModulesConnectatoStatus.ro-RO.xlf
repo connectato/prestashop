@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="admin" source-language="en-US" target-language="ro-RO" datatype="plaintext">
+    <body>
+      <trans-unit id="ec53a8c4f07baed5d8825072c89799be">
+        <source>Status</source>
+        <target>Stare</target>
+      </trans-unit>
+      <trans-unit id="effbb9790297a2c8ef07d14e1f68ef8e">
+        <source>The Webservice key for Connectato is active and holds every permission Connectato uses.</source>
+        <target>Cheia Webservice pentru Connectato este activă și are toate permisiunile pe care le folosește Connectato.</target>
+      </trans-unit>
+      <trans-unit id="98e8bda8bfae9ceea696e608acafd178">
+        <source>The Webservice key for Connectato no longer exists.</source>
+        <target>Cheia Webservice pentru Connectato nu mai există.</target>
+      </trans-unit>
+      <trans-unit id="9a6453ddf3e7490119eb3dddd0b3386c">
+        <source>The Webservice key for Connectato is disabled.</source>
+        <target>Cheia Webservice pentru Connectato este dezactivată.</target>
+      </trans-unit>
+      <trans-unit id="3f6dfdd072c02fd2f02204fb83930c5d">
+        <source>The Webservice key for Connectato is not associated with this shop.</source>
+        <target>Cheia Webservice pentru Connectato nu este asociată acestui magazin.</target>
+      </trans-unit>
+      <trans-unit id="4d50e2f014bc0144001c8af87c057a29">
+        <source>The Webservice key for Connectato is missing permissions: %missing%.</source>
+        <target>Cheii Webservice pentru Connectato îi lipsesc permisiuni: %missing%.</target>
+      </trans-unit>
+      <trans-unit id="f01d675d9e37299732d76f4be112abf4">
+        <source>The Webservice is on and answers at %url%.</source>
+        <target>Webservice-ul este activ și răspunde la %url%.</target>
+      </trans-unit>
+      <trans-unit id="fb57bcca118a82161baa1fa3ccac4bcf">
+        <source>The Webservice is off for this shop.</source>
+        <target>Webservice-ul este dezactivat pentru acest magazin.</target>
+      </trans-unit>
+      <trans-unit id="350b93b27b04be04b33daf280a3e12b3">
+        <source>The shop's API did not answer at %url%.</source>
+        <target>API-ul magazinului nu a răspuns la %url%.</target>
+      </trans-unit>
+      <trans-unit id="cef8fc165a3d833c92167a24065a76cc">
+        <source>The address %url% answered HTTP %status%, not as PrestaShop's Webservice.</source>
+        <target>Adresa %url% a răspuns cu HTTP %status%, dar nu ca Webservice-ul PrestaShop.</target>
+      </trans-unit>
+      <trans-unit id="486a502394f531f5a6a8c707afc732dd">
+        <source>The Authorization header reaches PrestaShop.</source>
+        <target>Antetul Authorization ajunge la PrestaShop.</target>
+      </trans-unit>
+      <trans-unit id="4fe4afab6eebaf9872100831576fd632">
+        <source>The web server does not pass the Authorization header on to PrestaShop.</source>
+        <target>Serverul web nu transmite antetul Authorization către PrestaShop.</target>
+      </trans-unit>
+      <trans-unit id="19f33d78fd0c23a438e78ba3cf17cdd3">
+        <source>The Authorization header was not checked: the shop's Webservice did not answer.</source>
+        <target>Antetul Authorization nu a fost verificat: Webservice-ul magazinului nu a răspuns.</target>
+      </trans-unit>
+      <trans-unit id="003c1a01369d8902dd307948a468d857">
+        <source>Connectato is reachable and knows this shop.</source>
+        <target>Connectato este accesibil și cunoaște acest magazin.</target>
+      </trans-unit>
+      <trans-unit id="1a3e2d1fd9bdf0498caeb17f72612db9">
+        <source>Connectato could not be reached.</source>
+        <target>Connectato nu a putut fi contactat.</target>
+      </trans-unit>
+      <trans-unit id="c7703b1aac91c9e73d88184591f18b2d">
+        <source>Connectato does not know this shop or refused its signature.</source>
+        <target>Connectato nu cunoaște acest magazin sau i-a refuzat semnătura.</target>
+      </trans-unit>
+      <trans-unit id="a946cbb675b16ef6d4793715655e95df">
+        <source>Connectato knows this shop, but its store is not at work there: paused, waiting for a reconnect or held by the plan.</source>
+        <target>Connectato cunoaște acest magazin, dar magazinul nu funcționează acolo acum: este pe pauză, necesită reconectare sau nu este acoperit de plan.</target>
+      </trans-unit>
+      <trans-unit id="084f3113775143308d074314d2712c7a">
+        <source>Connectato refused the check (HTTP %status%).</source>
+        <target>Connectato a refuzat verificarea (HTTP %status%).</target>
+      </trans-unit>
+      <trans-unit id="b3ea71255b493b057e7bf531ff7c0953">
+        <source>The module is at the latest release, %current%.</source>
+        <target>Modulul are ultima versiune lansată, %current%.</target>
+      </trans-unit>
+      <trans-unit id="de3e5acf5a4dc4d86157de9feff65f15">
+        <source>The module, at %current%, is newer than the latest release, %latest%.</source>
+        <target>Modulul, la versiunea %current%, este mai nou decât ultima versiune lansată, %latest%.</target>
+      </trans-unit>
+      <trans-unit id="6162c372165290b1f9c5b88064dbc8d0">
+        <source>Release %latest% is out; this shop runs %current%.</source>
+        <target>Versiunea %latest% este disponibilă; acest magazin are versiunea %current%.</target>
+      </trans-unit>
+      <trans-unit id="1fa68eb7ccce5de5e77d91288e50198a">
+        <source>The latest release is not known: the check with Connectato failed.</source>
+        <target>Ultima versiune lansată nu este cunoscută: verificarea la Connectato a eșuat.</target>
+      </trans-unit>
+      <trans-unit id="70cf1283a2cfef6c2018d31a92235012">
+        <source>Connectato names no latest release.</source>
+        <target>Connectato nu indică o ultimă versiune lansată.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

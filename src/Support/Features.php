@@ -8,6 +8,7 @@ if (!defined('_PS_VERSION_')) {
 
 use Connectato\PrestaShop\Connection\ConnectionFeature;
 use Connectato\PrestaShop\Delivery\DeliveryFeature;
+use Connectato\PrestaShop\Status\StatusFeature;
 
 /**
  * The module's areas, in the order they install (and the reverse on
@@ -23,6 +24,7 @@ final class Features
         return [
             new ConnectionFeature(),
             new DeliveryFeature(),
+            new StatusFeature(),
         ];
     }
 }
