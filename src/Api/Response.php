@@ -8,7 +8,7 @@ if (!defined('_PS_VERSION_')) {
 
 /**
  * What came back from one HTTP call: the status (0 when nothing answered),
- * the body, and the JSON it holds, if any.
+ * the headers (lowercased names), the body, and the JSON it holds, if any.
  */
 final class Response
 {
@@ -18,14 +18,31 @@ final class Response
     /** @var string */
     private $body;
 
+    /** @var array<string, string> */
+    private $headers;
+
     /**
      * @param int $status
      * @param string $body
+     * @param array<string, string> $headers lowercased names
      */
-    public function __construct($status, $body)
+    public function __construct($status, $body, array $headers = [])
     {
         $this->status = $status;
         $this->body = $body;
+        $this->headers = $headers;
+    }
+
+    /**
+     * @param string $name any case
+     *
+     * @return string empty when the answer has no such header
+     */
+    public function header($name)
+    {
+        $name = strtolower($name);
+
+        return isset($this->headers[$name]) ? $this->headers[$name] : '';
     }
 
     /**

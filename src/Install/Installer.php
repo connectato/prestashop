@@ -6,19 +6,25 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
-use Connectato\PrestaShop\Connection\ShopSettings;
-use Connectato\PrestaShop\Connection\WebserviceAccess;
 use Connectato\PrestaShop\Hook\HookRegistry;
+use Connectato\PrestaShop\Support\Container;
+use Connectato\PrestaShop\Support\Feature;
 
 /**
  * What the module adds to the shop on install and takes away on uninstall:
- * its tables, its hooks, and on the way out the Webservice keys it created
- * and every value it kept.
+ * every feature's tables and hooks, then each feature's own setup; on the
+ * way out each feature's own teardown (in reverse), then the tables.
  */
 final class Installer
 {
     /** @var \Module */
     private $module;
+
+    /** @var Container */
+    private $container;
+
+    /** @var list<Feature> */
+    private $features;
 
     /** @var HookRegistry */
     private $hooks;
@@ -26,19 +32,16 @@ final class Installer
     /** @var Schema */
     private $schema;
 
-    /** @var ShopSettings */
-    private $settings;
-
-    /** @var WebserviceAccess */
-    private $webservice;
-
-    public function __construct(\Module $module, HookRegistry $hooks, Schema $schema, ShopSettings $settings, WebserviceAccess $webservice)
+    /**
+     * @param list<Feature> $features
+     */
+    public function __construct(\Module $module, Container $container, array $features, HookRegistry $hooks, Schema $schema)
     {
         $this->module = $module;
+        $this->container = $container;
+        $this->features = $features;
         $this->hooks = $hooks;
         $this->schema = $schema;
-        $this->settings = $settings;
-        $this->webservice = $webservice;
     }
 
     /**
@@ -46,7 +49,17 @@ final class Installer
      */
     public function install()
     {
-        return $this->schema->create() && $this->registerHooks();
+        if (!$this->schema->create() || !$this->registerHooks()) {
+            return false;
+        }
+
+        foreach ($this->features as $feature) {
+            if (!$feature->install($this->container)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -54,19 +67,17 @@ final class Installer
      */
     public function uninstall()
     {
-        foreach (\Shop::getShops(false, null, true) as $shopId) {
-            if (is_numeric($shopId)) {
-                $this->webservice->revoke((int) $shopId);
-            }
+        $uninstalled = true;
+
+        foreach (array_reverse($this->features) as $feature) {
+            $uninstalled = $feature->uninstall($this->container) && $uninstalled;
         }
 
-        $this->settings->deleteAll();
-
-        return $this->schema->drop();
+        return $this->schema->drop() && $uninstalled;
     }
 
     /**
-     * Registers every hook the module answers that is not registered yet:
+     * Registers every hook the features answer that is not registered yet:
      * on install, and from an upgrade script that adds a hook.
      *
      * @return bool

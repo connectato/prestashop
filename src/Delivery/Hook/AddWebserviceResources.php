@@ -1,6 +1,6 @@
 <?php
 
-namespace Connectato\PrestaShop\Hook\Webservice;
+namespace Connectato\PrestaShop\Delivery\Hook;
 
 if (!defined('_PS_VERSION_')) {
     exit;

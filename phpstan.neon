@@ -11,6 +11,7 @@ parameters:
         max: 80599
     paths:
         - connectato.php
+        - controllers
         - src
         - tests/Unit
         - tests/Integration

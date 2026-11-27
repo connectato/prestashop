@@ -3,10 +3,18 @@
 # CI runs one shop of its own: make test COMPOSE_FILE=docker/compose.ci.yml SHOPS=shop
 SHOPS ?= ps8 ps9
 COMPOSE_FILE ?= docker/compose.yml
+# Another copy of the shops beside this one (a second worktree):
+#   make up PROJECT=connectato-prestashop-carriers PS8_PORT=8181 PS9_PORT=8191
+PROJECT ?= connectato-prestashop
+PS8_PORT ?= 8081
+PS9_PORT ?= 8091
+export COMPOSE_PROJECT_NAME = $(PROJECT)
+export PS8_PORT
+export PS9_PORT
 COMPOSE := docker compose -f $(COMPOSE_FILE)
 MODULE := /var/www/html/modules/connectato
 TOOLS := docker run --rm -v "$(CURDIR)":/app -w /app -u $$(id -u):$$(id -g) composer:2
-SHIPPED := connectato.php src
+SHIPPED := connectato.php controllers src
 
 .PHONY: up down tunnel tunnel-stop vendor test-deps deps test lint phpstan cs cs-fix check
 

@@ -32,7 +32,7 @@ final class HookableTest extends TestCase
                 return $handler;
             },
             HookRegistry::class => static function (Container $container) {
-                return new HookRegistry($container, ['actionValidateOrder' => FakeHookHandler::class]);
+                return new HookRegistry($container, [['actionValidateOrder' => FakeHookHandler::class]]);
             },
         ]));
     }

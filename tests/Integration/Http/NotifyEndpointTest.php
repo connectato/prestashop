@@ -34,6 +34,11 @@ final class NotifyEndpointTest extends IntegrationTestCase
         self::assertSame(401, $this->call('store-uuid', self::SECRET, time() - Signature::TOLERANCE_SECONDS - 60)->status());
     }
 
+    public function testRefusesAMessageWithoutAType(): void
+    {
+        self::assertSame(401, $this->call('store-uuid', self::SECRET, time(), ['store_id' => 'store-uuid'])->status());
+    }
+
     public function testRefusesAnythingButAPost(): void
     {
         self::assertSame(405, ShopHttp::send('GET', $this->path())->status());
@@ -46,12 +51,13 @@ final class NotifyEndpointTest extends IntegrationTestCase
      * @param string $store
      * @param string $secret
      * @param int $timestamp
+     * @param array<string, string>|null $message
      *
      * @return \Connectato\PrestaShop\Api\Response
      */
-    private function call($store, $secret, $timestamp)
+    private function call($store, $secret, $timestamp, $message = null)
     {
-        $body = (string) json_encode(['type' => 'delivery_options.changed', 'store_id' => $store, 'occurred_at' => '2026-11-27T10:00:00.000000Z']);
+        $body = (string) json_encode($message ?: ['type' => 'connectato_test.ping', 'store_id' => $store, 'occurred_at' => '2026-11-27T10:00:00.000000Z']);
         $id = 'msg_' . bin2hex(random_bytes(8));
 
         return ShopHttp::send('POST', $this->path(), [

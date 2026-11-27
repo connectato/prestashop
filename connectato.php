@@ -10,6 +10,7 @@ use Connectato\PrestaShop\Admin\ConfigurationPage;
 use Connectato\PrestaShop\Hook\Hookable;
 use Connectato\PrestaShop\Install\Installer;
 use Connectato\PrestaShop\Support\Container;
+use Connectato\PrestaShop\Support\Features;
 use Connectato\PrestaShop\Support\Services;
 
 /**
@@ -115,7 +116,7 @@ class Connectato extends CarrierModule
     public function service($id)
     {
         if ($this->container === null) {
-            $this->container = new Container(Services::factories($this));
+            $this->container = new Container(Services::factories($this, Features::all()));
         }
 
         return $this->container->get($id);

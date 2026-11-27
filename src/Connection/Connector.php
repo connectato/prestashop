@@ -9,6 +9,7 @@ if (!defined('_PS_VERSION_')) {
 use Connectato\PrestaShop\Api\ConnectatoApi;
 use Connectato\PrestaShop\Api\Response;
 use Connectato\PrestaShop\Support\Endpoints;
+use Connectato\PrestaShop\Support\Events;
 
 /**
  * Connecting a shop to Connectato, as the design has it
@@ -34,13 +35,17 @@ final class Connector
     /** @var Endpoints */
     private $endpoints;
 
-    public function __construct(ShopSettings $settings, ConnectState $states, WebserviceAccess $webservice, ConnectatoApi $api, Endpoints $endpoints)
+    /** @var Events */
+    private $events;
+
+    public function __construct(ShopSettings $settings, ConnectState $states, WebserviceAccess $webservice, ConnectatoApi $api, Endpoints $endpoints, Events $events)
     {
         $this->settings = $settings;
         $this->states = $states;
         $this->webservice = $webservice;
         $this->api = $api;
         $this->endpoints = $endpoints;
+        $this->events = $events;
     }
 
     /**
@@ -104,6 +109,7 @@ final class Connector
         }
 
         $this->settings->saveConnection($shopId, new Connection($storeId, $response->string('webhook_url'), $secret));
+        $this->events->dispatch(Events::CONNECTED, $shopId);
 
         return ConnectResult::connected();
     }
@@ -119,6 +125,7 @@ final class Connector
     {
         $this->webservice->revoke($shopId);
         $this->settings->forgetConnection($shopId);
+        $this->events->dispatch(Events::DISCONNECTED, $shopId);
     }
 
     /**

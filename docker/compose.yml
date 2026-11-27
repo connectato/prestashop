@@ -1,7 +1,10 @@
 # Two development shops sharing one MySQL: the oldest supported pair
 # (PrestaShop 8.0 on PHP 7.2) and the newest (PrestaShop 9.2 on PHP 8.5).
 # The module folder is mounted into both, so a change is live in each.
-name: connectato-prestashop
+# Several copies run side by side (one per worktree) under their own name
+# and ports: COMPOSE_PROJECT_NAME, PS8_PORT, PS9_PORT (the Makefile's PROJECT,
+# PS8_PORT, PS9_PORT).
+name: ${COMPOSE_PROJECT_NAME:-connectato-prestashop}
 
 x-shop: &shop
   depends_on:
@@ -48,9 +51,9 @@ services:
     environment:
       <<: *shop-env
       DB_NAME: ps8
-      PS_DOMAIN: localhost:8081
+      PS_DOMAIN: localhost:${PS8_PORT:-8081}
     ports:
-      - "8081:80"
+      - "${PS8_PORT:-8081}:80"
     volumes:
       - ps8:/var/www/html
       - ..:/var/www/html/modules/connectato
@@ -61,9 +64,9 @@ services:
     environment:
       <<: *shop-env
       DB_NAME: ps9
-      PS_DOMAIN: localhost:8091
+      PS_DOMAIN: localhost:${PS9_PORT:-8091}
     ports:
-      - "8091:80"
+      - "${PS9_PORT:-8091}:80"
     volumes:
       - ps9:/var/www/html
       - ..:/var/www/html/modules/connectato

@@ -5,36 +5,62 @@ if (!defined('_PS_VERSION_')) {
 }
 
 use Connectato\PrestaShop\Connection\InboundCall;
+use Connectato\PrestaShop\Support\Events;
 
 /**
  * Where Connectato calls the module (the connection's `plugin_url`): a
- * signed POST naming what changed. Machine to machine: no page, no cookie,
- * answered in maintenance mode too.
+ * signed POST naming what changed, handed to the features as the event
+ * `connectato.<type>`. Machine to machine: no page, no cookie, answered in
+ * maintenance mode too. A listener's failure is a 500, so Connectato sends
+ * the message again.
  */
 class ConnectatoNotifyModuleFrontController extends ModuleFrontController
 {
     /** @var Connectato */
     public $module;
 
+    /**
+     * @return void
+     */
     public function postProcess()
     {
-        if (strtoupper((string) $_SERVER['REQUEST_METHOD']) !== 'POST') {
+        $method = isset($_SERVER['REQUEST_METHOD']) && is_string($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : '';
+
+        if (strtoupper($method) !== 'POST') {
             $this->answer(405);
         }
 
-        $body = (string) file_get_contents('php://input');
-        $verified = $this->module->service(InboundCall::class)->isFromConnectato(
-            (int) $this->context->shop->id,
+        $shop = $this->context->shop;
+        if ($shop === null) {
+            $this->answer(404);
+        }
+
+        $shopId = (int) $shop->id;
+        $message = $this->module->service(InboundCall::class)->message(
+            $shopId,
             $this->headers(),
-            $body,
+            (string) file_get_contents('php://input'),
             time()
         );
 
-        $this->answer($verified ? 204 : 401);
+        if ($message === null) {
+            $this->answer(401);
+        }
+
+        try {
+            $this->module->service(Events::class)->dispatch(Events::FROM_CONNECTATO . $message->type(), $shopId, $message->payload());
+        } catch (Throwable $exception) {
+            PrestaShopLogger::addLog('Connectato: ' . get_class($exception) . ' handling ' . $message->type() . ': ' . $exception->getMessage(), 3, null, 'Module', (int) $this->module->id);
+            $this->answer(500);
+        }
+
+        $this->answer(204);
     }
 
     /**
      * Connectato's calls work while the shop is closed for maintenance.
+     *
+     * @return void
      */
     protected function displayMaintenancePage()
     {
@@ -42,6 +68,8 @@ class ConnectatoNotifyModuleFrontController extends ModuleFrontController
 
     /**
      * Nor are they refused by the shop's country restriction.
+     *
+     * @return void
      */
     protected function displayRestrictedCountryPage()
     {
@@ -65,6 +93,8 @@ class ConnectatoNotifyModuleFrontController extends ModuleFrontController
 
     /**
      * @param int $status
+     *
+     * @return never
      */
     private function answer($status)
     {

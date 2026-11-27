@@ -1,0 +1,28 @@
+<?php
+
+namespace Connectato\PrestaShop\Support;
+
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
+use Connectato\PrestaShop\Connection\ConnectionFeature;
+use Connectato\PrestaShop\Delivery\DeliveryFeature;
+
+/**
+ * The module's areas, in the order they install (and the reverse on
+ * uninstall) and their panels show on the configuration page.
+ */
+final class Features
+{
+    /**
+     * @return list<Feature>
+     */
+    public static function all()
+    {
+        return [
+            new ConnectionFeature(),
+            new DeliveryFeature(),
+        ];
+    }
+}

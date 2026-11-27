@@ -9,9 +9,12 @@ use Connectato\PrestaShop\Connection\ConnectResult;
 use Connectato\PrestaShop\Connection\ConnectState;
 use Connectato\PrestaShop\Connection\ShopSettings;
 use Connectato\PrestaShop\Connection\WebserviceAccess;
+use Connectato\PrestaShop\Support\Container;
 use Connectato\PrestaShop\Support\Endpoints;
+use Connectato\PrestaShop\Support\Events;
 use Connectato\PrestaShop\Tests\Support\FakeTransport;
 use Connectato\PrestaShop\Tests\Support\IntegrationTestCase;
+use Connectato\PrestaShop\Tests\Support\RecordingListener;
 
 final class ConnectorTest extends IntegrationTestCase
 {
@@ -26,10 +29,23 @@ final class ConnectorTest extends IntegrationTestCase
     /** @var ShopSettings */
     private $settings;
 
+    /** @var Events */
+    private $events;
+
+    /** @var RecordingListener */
+    private $listener;
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->settings = new ShopSettings();
+        $this->listener = new RecordingListener();
+        $listener = $this->listener;
+        $this->events = new Events(new Container([
+            RecordingListener::class => static function () use ($listener) {
+                return $listener;
+            },
+        ]), [[Events::CONNECTED => RecordingListener::class, Events::DISCONNECTED => RecordingListener::class]]);
     }
 
     public function testStartsAtConnectatoNamingTheShopAndWhereToComeBack(): void
@@ -53,6 +69,7 @@ final class ConnectorTest extends IntegrationTestCase
         $result = $connector->complete($this->shopId(), $state, 'cpc_code', self::PLUGIN_URL, 'Europe/Bucharest', self::NOW);
 
         self::assertTrue($result->isConnected());
+        self::assertSame([[$this->shopId(), []]], $this->listener->calls);
         $connection = $this->settings->connection($this->shopId());
         self::assertNotNull($connection);
         self::assertSame('store-uuid', $connection->storeId());
@@ -128,6 +145,7 @@ final class ConnectorTest extends IntegrationTestCase
         $result = $this->connector(new FakeTransport($refusal))->complete($this->shopId(), $this->state(), 'cpc_code', self::PLUGIN_URL, 'UTC', self::NOW);
 
         self::assertSame(ConnectResult::REFUSED, $result->failure());
+        self::assertSame([], $this->listener->calls);
         self::assertSame('The shop could not be read with this key. The plugin address is not on the shop.', $result->detail());
         self::assertNull($this->settings->connection($this->shopId()));
         self::assertSame('', $this->settings->get(ShopSettings::WEBSERVICE_ACCOUNT, $this->shopId()));
@@ -165,6 +183,7 @@ final class ConnectorTest extends IntegrationTestCase
 
         self::assertNull($this->settings->connection($this->shopId()));
         self::assertSame($keys, $this->keysNamedConnectato());
+        self::assertCount(2, $this->listener->calls);
     }
 
     /**
@@ -199,7 +218,8 @@ final class ConnectorTest extends IntegrationTestCase
             new ConnectState($this->settings),
             new WebserviceAccess($this->settings),
             new ConnectatoApi($transport, $endpoints, $this->module->version),
-            $endpoints
+            $endpoints,
+            $this->events
         );
     }
 

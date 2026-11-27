@@ -27,7 +27,7 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
       - name: Every shipped file parses
-        run: find connectato.php src -name '*.php' -print0 | xargs -0 -n1 php -l
+        run: find connectato.php controllers src -name '*.php' -print0 | xargs -0 -n1 php -l
 
   style:
     name: Code style
@@ -57,6 +57,7 @@ jobs:
     env:
       PS_IMAGE: prestashop/prestashop:${{ matrix.image }}
       COMPOSE_FILE: docker/compose.ci.yml
+      PROJECT: connectato-prestashop-ci
       SHOPS: shop
     steps:
       - uses: actions/checkout@v4
@@ -70,8 +71,8 @@ jobs:
         run: make test
       - name: Install and uninstall through the console
         run: |
-          docker compose -f "$COMPOSE_FILE" exec -T -u www-data -w /var/www/html shop php bin/console prestashop:module install connectato
-          docker compose -f "$COMPOSE_FILE" exec -T -u www-data -w /var/www/html shop php bin/console prestashop:module uninstall connectato
+          docker compose -p "$PROJECT" -f "$COMPOSE_FILE" exec -T -u www-data -w /var/www/html shop php bin/console prestashop:module install connectato
+          docker compose -p "$PROJECT" -f "$COMPOSE_FILE" exec -T -u www-data -w /var/www/html shop php bin/console prestashop:module uninstall connectato
       - name: Shop logs
         if: failure()
-        run: docker compose -f "$COMPOSE_FILE" logs shop
+        run: docker compose -p "$PROJECT" -f "$COMPOSE_FILE" logs shop

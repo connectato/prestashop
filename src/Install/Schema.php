@@ -6,53 +6,29 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
-use Connectato\PrestaShop\Delivery\Entity\ConnectatoDelivery;
-
 /**
- * The module's own tables: created on install (and by an upgrade that adds
- * one), dropped on uninstall. Never a change to a core table.
+ * Every table the module's features declare: created on install (and by an
+ * upgrade that adds one; CREATE TABLE IF NOT EXISTS), dropped on uninstall.
  */
 final class Schema
 {
-    /**
-     * @return list<string> one CREATE TABLE IF NOT EXISTS per table
-     */
-    public function creates()
-    {
-        $table = _DB_PREFIX_ . ConnectatoDelivery::TABLE;
+    /** @var list<Table> */
+    private $tables;
 
-        return [
-            'CREATE TABLE IF NOT EXISTS `' . bqSQL($table) . '` (
-                `id_connectato_delivery` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-                `id_order` INT UNSIGNED NOT NULL,
-                `id_cart` INT UNSIGNED NOT NULL,
-                `option_id` VARCHAR(64) NOT NULL DEFAULT \'\',
-                `kind` VARCHAR(32) NOT NULL DEFAULT \'\',
-                `carriers` VARCHAR(255) NOT NULL DEFAULT \'\',
-                `point_ref` VARCHAR(330) NOT NULL DEFAULT \'\',
-                `point_carrier` VARCHAR(64) NOT NULL DEFAULT \'\',
-                `point_carrier_point_id` VARCHAR(255) NOT NULL DEFAULT \'\',
-                `point_type` VARCHAR(32) NOT NULL DEFAULT \'\',
-                `point_name` VARCHAR(255) NOT NULL DEFAULT \'\',
-                `point_address` VARCHAR(255) NOT NULL DEFAULT \'\',
-                `point_city` VARCHAR(128) NOT NULL DEFAULT \'\',
-                `point_postal_code` VARCHAR(32) NOT NULL DEFAULT \'\',
-                `point_country_code` VARCHAR(2) NOT NULL DEFAULT \'\',
-                `date_add` DATETIME NOT NULL,
-                `date_upd` DATETIME NOT NULL,
-                PRIMARY KEY (`id_connectato_delivery`),
-                UNIQUE KEY `id_order` (`id_order`),
-                KEY `id_cart` (`id_cart`)
-            ) ENGINE=' . bqSQL(_MYSQL_ENGINE_) . ' DEFAULT CHARSET=utf8mb4',
-        ];
+    /**
+     * @param list<Table> $tables
+     */
+    public function __construct(array $tables)
+    {
+        $this->tables = $tables;
     }
 
     /**
-     * @return list<string> the module's tables, prefixed
+     * @return list<Table>
      */
     public function tables()
     {
-        return [_DB_PREFIX_ . ConnectatoDelivery::TABLE];
+        return $this->tables;
     }
 
     /**
@@ -60,8 +36,8 @@ final class Schema
      */
     public function create()
     {
-        foreach ($this->creates() as $statement) {
-            if (!\Db::getInstance()->execute($statement)) {
+        foreach ($this->tables as $table) {
+            if (!\Db::getInstance()->execute($table->create())) {
                 return false;
             }
         }
@@ -74,12 +50,12 @@ final class Schema
      */
     public function drop()
     {
-        foreach ($this->tables() as $table) {
-            if (!\Db::getInstance()->execute('DROP TABLE IF EXISTS `' . bqSQL($table) . '`')) {
-                return false;
-            }
+        $dropped = true;
+
+        foreach ($this->tables as $table) {
+            $dropped = \Db::getInstance()->execute($table->drop()) && $dropped;
         }
 
-        return true;
+        return $dropped;
     }
 }

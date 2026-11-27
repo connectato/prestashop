@@ -44,9 +44,19 @@ final class CurlTransport implements Transport
             curl_setopt($handle, CURLOPT_POSTFIELDS, $body);
         }
 
+        $received = [];
+        curl_setopt($handle, CURLOPT_HEADERFUNCTION, static function ($handle, string $line) use (&$received) {
+            $parts = explode(':', $line, 2);
+            if (count($parts) === 2) {
+                $received[strtolower(trim($parts[0]))] = trim($parts[1]);
+            }
+
+            return strlen($line);
+        });
+
         $answer = curl_exec($handle);
         $status = (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
 
-        return new Response(is_string($answer) ? $status : 0, is_string($answer) ? $answer : '');
+        return is_string($answer) ? new Response($status, $answer, $received) : new Response(0, '');
     }
 }
