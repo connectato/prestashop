@@ -16,7 +16,7 @@ MODULE := /var/www/html/modules/connectato
 TOOLS := docker run --rm -v "$(CURDIR)":/app -w /app -u $$(id -u):$$(id -g) composer:2
 SHIPPED := connectato.php controllers src
 
-.PHONY: up down tunnel tunnel-stop vendor test-deps deps test lint phpstan cs cs-fix check
+.PHONY: up down tunnel tunnel-stop vendor test-deps deps test lint phpstan cs cs-fix check release-zip
 
 up: vendor
 	$(COMPOSE) up -d --wait --wait-timeout 900
@@ -78,3 +78,18 @@ cs-fix:
 	$(TOOLS) php tools/vendor/bin/php-cs-fixer fix
 
 check: lint cs phpstan test
+
+## The release zips, built as the release workflow builds them on a tag
+## (tools/release/build.php): build/connectato.zip (the GitHub build, with
+## the updater) and build/connectato-addons.zip (the Addons build, without).
+## RELEASE_SIGNING_KEY_FILE=<file> also signs the GitHub build, beside it.
+## Git runs in the container: a worktree's repository is mounted at its path.
+GIT_COMMON_DIR := $(shell git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+RELEASE := docker run --rm -v "$(CURDIR)":/app -v "$(GIT_COMMON_DIR)":"$(GIT_COMMON_DIR)":ro -w /app -u $$(id -u):$$(id -g) \
+	-e COMPOSER_HOME=/tmp/composer -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*'
+
+release-zip: vendor
+	$(RELEASE) composer:2 php tools/release/build.php build
+	@if [ -n "$(RELEASE_SIGNING_KEY_FILE)" ]; then \
+		$(RELEASE) -v "$(abspath $(RELEASE_SIGNING_KEY_FILE))":/run/release-signing-key:ro -e RELEASE_SIGNING_KEY_FILE=/run/release-signing-key composer:2 php tools/release/sign.php build/connectato.zip; \
+	fi

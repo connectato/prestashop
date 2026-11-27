@@ -1,0 +1,61 @@
+name: Release
+
+# A tag vX.Y.Z (the main class's version) is tested like a push, then
+# published as a GitHub release with three files:
+# - connectato.zip, the GitHub build (with the updater), and its Ed25519
+#   signature connectato.zip.sig (secret RELEASE_SIGNING_KEY: base64 of the
+#   64 byte secret key whose public key src/Update/ReleaseSignature.php holds);
+# - connectato-addons.zip, the Addons build (no updater), unsigned.
+# `make release-zip` builds the same zips locally (tools/release/build.php).
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Publish
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: sodium, zip
+          tools: composer:v2
+          coverage: none
+      - name: The tag names the module's version
+        run: |
+          version="$(php tools/release/version.php)"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "The tag $GITHUB_REF_NAME is not v$version, the version in connectato.php." >&2
+            exit 1
+          fi
+      - name: Build tools (prestashop/autoindex)
+        run: composer install --no-interaction --no-progress -d tools
+      - name: Build both zips
+        run: php tools/release/build.php build
+      - name: Sign the GitHub build
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: php tools/release/sign.php build/connectato.zip
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME"
+          build/connectato.zip build/connectato.zip.sig build/connectato-addons.zip
+          --verify-tag --title "$GITHUB_REF_NAME" --generate-notes

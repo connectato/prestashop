@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="admin" source-language="en-US" target-language="ro-RO" datatype="plaintext">
+    <body>
+      <trans-unit id="b1c1d84a65180d5912b2dee38a48d6b5">
+        <source>Module version</source>
+        <target>Versiunea modulului</target>
+      </trans-unit>
+      <trans-unit id="416faa92dbbbc3b74be0dcb5d6314052">
+        <source>Installed version:</source>
+        <target>Versiunea instalată:</target>
+      </trans-unit>
+      <trans-unit id="fce91b24df1b84ab54eee946fd838c6e">
+        <source>PrestaShop could not finish the update.</source>
+        <target>PrestaShop nu a putut finaliza actualizarea.</target>
+      </trans-unit>
+      <trans-unit id="b6e42f5494dde285005ecba1e1bbd708">
+        <source>The files of this version are in place; PrestaShop has not finished its upgrade of the module.</source>
+        <target>Fișierele acestei versiuni sunt la locul lor; PrestaShop nu a finalizat încă actualizarea modulului.</target>
+      </trans-unit>
+      <trans-unit id="0d12df3a14be7acd413a3524524b27e4">
+        <source>Finish the update</source>
+        <target>Finalizează actualizarea</target>
+      </trans-unit>
+      <trans-unit id="a07da3db87d6206577254f85c61faa79">
+        <source>The profile of this employee may not update modules.</source>
+        <target>Profilul acestui angajat nu permite actualizarea modulelor.</target>
+      </trans-unit>
+      <trans-unit id="d18c40aeb15ee2c1bf9cd4853b1e769b">
+        <source>The latest version could not be checked.</source>
+        <target>Ultima versiune nu a putut fi verificată.</target>
+      </trans-unit>
+      <trans-unit id="3349be0d6a8b84876c4cc481c84e7423">
+        <source>This is the latest version.</source>
+        <target>Aceasta este ultima versiune.</target>
+      </trans-unit>
+      <trans-unit id="8905002ce4822972c2271fabbcd7e154">
+        <source>Version %version% is available.</source>
+        <target>Versiunea %version% este disponibilă.</target>
+      </trans-unit>
+      <trans-unit id="7d0ee6fed10d3d4e5c9ee496729ab519">
+        <source>Release notes</source>
+        <target>Noutățile versiunii</target>
+      </trans-unit>
+      <trans-unit id="b36b0b421b925b4fa5dcac48a353eb59">
+        <source>Replace the module files with version %version%?</source>
+        <target>Înlocuiești fișierele modulului cu versiunea %version%?</target>
+      </trans-unit>
+      <trans-unit id="dc0e0bb744c101766a0e22b93a61a647">
+        <source>Update to version %version%</source>
+        <target>Actualizează la versiunea %version%</target>
+      </trans-unit>
+      <trans-unit id="47e15d3facc1701d70a3618d7e21e854">
+        <source>No newer version is available.</source>
+        <target>Nu este disponibilă o versiune mai nouă.</target>
+      </trans-unit>
+      <trans-unit id="7424e9c2b4897d4b164b59d6caf08812">
+        <source>Connectato was updated to version %version%.</source>
+        <target>Connectato a fost actualizat la versiunea %version%.</target>
+      </trans-unit>
+      <trans-unit id="390af8ff33cde6725798a3504894e34e">
+        <source>The update needs the PHP extensions sodium and zip, which this server lacks.</source>
+        <target>Actualizarea necesită extensiile PHP sodium și zip, care lipsesc pe acest server.</target>
+      </trans-unit>
+      <trans-unit id="458da33ee41fbe8693f107d67da570fe">
+        <source>The module is installed through composer, which keeps its files.</source>
+        <target>Modulul este instalat prin composer, care îi păstrează fișierele.</target>
+      </trans-unit>
+      <trans-unit id="815c1cbdf25fed9e903f3eb19e5d928a">
+        <source>The web server cannot write to the modules folder.</source>
+        <target>Serverul web nu poate scrie în folderul modulelor.</target>
+      </trans-unit>
+      <trans-unit id="f52a817aa63b18dc25d3822e6b0375d9">
+        <source>The release is not newer than the installed version; nothing was changed.</source>
+        <target>Versiunea publicată nu este mai nouă decât cea instalată; nu s-a modificat nimic.</target>
+      </trans-unit>
+      <trans-unit id="ef38e8775f705f2919ddc41d0dac4fe2">
+        <source>The release could not be downloaded; nothing was changed.</source>
+        <target>Versiunea publicată nu a putut fi descărcată; nu s-a modificat nimic.</target>
+      </trans-unit>
+      <trans-unit id="3dec6a71f4f605744d1165f00e1f5630">
+        <source>The release signature does not match; nothing was changed.</source>
+        <target>Semnătura versiunii publicate nu corespunde; nu s-a modificat nimic.</target>
+      </trans-unit>
+      <trans-unit id="ff87cc2efbb8dd4df77a4ee8435fdbee">
+        <source>The release zip is not a valid module archive; nothing was changed.</source>
+        <target>Arhiva versiunii publicate nu este o arhivă validă de modul; nu s-a modificat nimic.</target>
+      </trans-unit>
+      <trans-unit id="7702a45d439d88cad34706b143dd4ff9">
+        <source>The release files do not hold version %version%; nothing was changed.</source>
+        <target>Fișierele versiunii publicate nu conțin versiunea %version%; nu s-a modificat nimic.</target>
+      </trans-unit>
+      <trans-unit id="cec5b9c5381d688e07a76e51f315b896">
+        <source>The module files could not be replaced nor put back: the previous version is in %path%.</source>
+        <target>Fișierele modulului nu au putut fi înlocuite și nici restaurate: versiunea anterioară se află în %path%.</target>
+      </trans-unit>
+      <trans-unit id="c6ce5ac22a19c00fadd7b3a91231992f">
+        <source>The module files could not be replaced; the previous version was kept.</source>
+        <target>Fișierele modulului nu au putut fi înlocuite; versiunea anterioară a fost păstrată.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>
