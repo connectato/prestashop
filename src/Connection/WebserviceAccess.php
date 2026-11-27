@@ -67,7 +67,10 @@ final class WebserviceAccess
         }
 
         $this->settings->set(ShopSettings::WEBSERVICE_ACCOUNT, (string) $account->id, $shopId);
-        \Configuration::updateValue('PS_WEBSERVICE', 1, false, null, $shopId);
+        if (!\Configuration::get('PS_WEBSERVICE', null, null, $shopId)) {
+            \Configuration::updateValue('PS_WEBSERVICE', 1, false, null, $shopId);
+            $this->settings->set(ShopSettings::WEBSERVICE_SWITCHED_ON, '1', $shopId);
+        }
 
         $permissions = [];
         foreach (self::PERMISSIONS as $resource => $methods) {
@@ -86,7 +89,9 @@ final class WebserviceAccess
     }
 
     /**
-     * Deletes the shop's key, if it still has one.
+     * Deletes the shop's key, if it still has one, and switches the
+     * Webservice off again when the module switched it on and no other key
+     * of the shop is active (another integration may rely on it since).
      *
      * @param int $shopId
      *
@@ -101,6 +106,29 @@ final class WebserviceAccess
         }
 
         $this->settings->set(ShopSettings::WEBSERVICE_ACCOUNT, '', $shopId);
+
+        if ($this->settings->get(ShopSettings::WEBSERVICE_SWITCHED_ON, $shopId) === '1') {
+            if (!$this->shopHasAnActiveKey($shopId)) {
+                \Configuration::updateValue('PS_WEBSERVICE', 0, false, null, $shopId);
+            }
+
+            $this->settings->set(ShopSettings::WEBSERVICE_SWITCHED_ON, '', $shopId);
+        }
+    }
+
+    /**
+     * @param int $shopId
+     *
+     * @return bool
+     */
+    private function shopHasAnActiveKey($shopId)
+    {
+        return (bool) \Db::getInstance()->getValue(
+            'SELECT 1 FROM `' . _DB_PREFIX_ . 'webservice_account` wa
+            INNER JOIN `' . _DB_PREFIX_ . 'webservice_account_shop` was ON was.`id_webservice_account` = wa.`id_webservice_account`
+            WHERE wa.`active` = 1 AND was.`id_shop` = ' . (int) $shopId,
+            false
+        );
     }
 
     /**

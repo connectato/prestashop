@@ -21,10 +21,13 @@ final class ShopSettings
     /** The Webservice account the module created for Connectato. */
     public const WEBSERVICE_ACCOUNT = 'CONNECTATO_WEBSERVICE_ACCOUNT';
 
+    /** '1' when the module switched the shop's Webservice on, to switch it off again when it leaves. */
+    public const WEBSERVICE_SWITCHED_ON = 'CONNECTATO_WEBSERVICE_SWITCHED_ON';
+
     /** The pending connect's state: its hash and when it expires. */
     public const CONNECT_STATE = 'CONNECTATO_CONNECT_STATE';
 
-    public const KEYS = [self::STORE_ID, self::WEBHOOK_URL, self::SIGNING_SECRET, self::WEBSERVICE_ACCOUNT, self::CONNECT_STATE];
+    public const KEYS = [self::STORE_ID, self::WEBHOOK_URL, self::SIGNING_SECRET, self::WEBSERVICE_ACCOUNT, self::WEBSERVICE_SWITCHED_ON, self::CONNECT_STATE];
 
     /**
      * @param int $shopId
