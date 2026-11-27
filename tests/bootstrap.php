@@ -11,7 +11,10 @@ require_once $root . '/config/config.inc.php';
 
 // PrestaShop 9 split the kernel per application; 8 has AppKernel only.
 $kernelClass = class_exists('AdminKernel') ? 'AdminKernel' : 'AppKernel';
-$kernel = new $kernelClass('dev', false);
+// Its dev environment with debug, as bin/console's default: dev without debug
+// is neither the console's nor the back office's (prod), and on 8.1 and 8.2
+// the Symfony cache rebuilt after an install fails in it.
+$kernel = new $kernelClass('dev', true);
 $kernel->boot();
 $GLOBALS['kernel'] = $kernel;
 
