@@ -6,9 +6,10 @@
  * boxes are found by event, never by a lookup at load: a one page checkout
  * draws its carriers again whenever it likes.
  *
- * If the map's loader never defines its element (blocked, down), each box
- * says so and the rest of the checkout works on: the step refuses the
- * pickup option without a point, any other carrier goes on.
+ * If the map's loader has not defined its element 10 seconds after the
+ * page loaded (blocked, down), each box says so and the rest of the
+ * checkout works on: the step refuses the pickup option without a point,
+ * any other carrier goes on.
  */
 (function () {
   'use strict';
@@ -16,6 +17,7 @@
   var ELEMENT = 'pickup-point-map';
   var BOX = '[data-connectato-pickup]';
   var UNAVAILABLE = 'connectato-pickup-unavailable';
+  var LOAD_WAIT = 10000;
 
   /** Saves on their way, by box. */
   var pending = new Map();
@@ -77,14 +79,21 @@
     }
   });
 
-  // The map emptied its input: the point held before is out of the option's reach.
+  // The map's input changes are the module's alone: PrestaShop's checkout takes any change in the delivery
+  // form for a new carrier and marks the step to do again (the map fills its input on every page it opens).
+  // Heard first, on the way down, and stopped there. An emptied input: the point held before is out of reach.
   document.addEventListener('change', function (event) {
     var input = event.target;
     var box = boxOf(input);
-    if (box && input instanceof HTMLInputElement && input.type === 'hidden' && input.value === '') {
+    if (!box || !(input instanceof HTMLInputElement) || input.type !== 'hidden') {
+      return;
+    }
+
+    event.stopPropagation();
+    if (input.value === '') {
       save(box, null);
     }
-  });
+  }, true);
 
   // The delivery form waits for the saves of its boxes, then goes on as the buyer sent it.
   document.addEventListener('submit', function (event) {
@@ -111,9 +120,21 @@
     });
   }, true);
 
+  // The loader may define its element after the page's load (it can import its code): only a long silence counts.
   window.addEventListener('load', function () {
-    if (!window.customElements || !window.customElements.get(ELEMENT)) {
+    if (!window.customElements) {
       document.documentElement.classList.add(UNAVAILABLE);
+
+      return;
     }
+
+    var silence = window.setTimeout(function () {
+      document.documentElement.classList.add(UNAVAILABLE);
+    }, LOAD_WAIT);
+
+    window.customElements.whenDefined(ELEMENT).then(function () {
+      window.clearTimeout(silence);
+      document.documentElement.classList.remove(UNAVAILABLE);
+    });
   });
 })();
