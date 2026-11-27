@@ -60,10 +60,10 @@ jobs:
       SHOPS: shop
     steps:
       - uses: actions/checkout@v4
-      - name: Start the shop
+      - name: Start the shop (installs the module's autoloader first)
         run: make up
-      - name: Dependencies
-        run: make deps
+      - name: Test runner
+        run: make test-deps
       - name: PHPStan
         run: make phpstan
       - name: Tests

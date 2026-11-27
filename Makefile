@@ -8,22 +8,28 @@ MODULE := /var/www/html/modules/connectato
 TOOLS := docker run --rm -v "$(CURDIR)":/app -w /app -u $$(id -u):$$(id -g) composer:2
 SHIPPED := connectato.php src
 
-.PHONY: up down deps test lint phpstan cs cs-fix check
+.PHONY: up down vendor test-deps deps test lint phpstan cs cs-fix check
 
-up:
+up: vendor
 	$(COMPOSE) up -d --wait --wait-timeout 900
 
 down:
 	$(COMPOSE) down
 
-## The module's autoloader, the tools, and PHPUnit resolved for each shop's PHP.
-deps:
+## The module's autoloader and the tools: before the shops start, since a
+## shop's install loads every module on disk.
+vendor:
 	$(TOOLS) composer install --no-interaction
 	$(TOOLS) composer install --no-interaction -d tools
+
+## PHPUnit resolved for each running shop's own PHP.
+test-deps:
 	@test -f tools/composer.phar || docker run --rm --entrypoint cat composer:2 /usr/bin/composer > tools/composer.phar
 	@for shop in $(SHOPS); do \
 		$(COMPOSE) exec -T -w $(MODULE)/tests -e COMPOSER_VENDOR_DIR=vendor-$$shop $$shop php ../tools/composer.phar update --no-interaction --quiet || exit 1; \
 	done
+
+deps: vendor test-deps
 
 ## Unit and integration tests in both shops.
 test:
