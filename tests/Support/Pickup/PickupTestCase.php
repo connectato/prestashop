@@ -57,6 +57,7 @@ abstract class PickupTestCase extends PricesTestCase
         $this->connect();
         $fan = $this->option('dlo_fan', 'FANbox', 'pickup_point', '9.00');
         $fan['couriers'] = [['code' => 'fancourier', 'name' => 'FAN Courier', 'logo' => null]];
+        $fan['point_carriers'] = $fan['couriers'];
         $this->sync(new FakeTransport($this->optionsAnswer([
             $this->option('dlo_door', 'To the door', 'address', '15.00'),
             $this->option('dlo_box', 'Sameday easybox', 'pickup_point', '12.00'),

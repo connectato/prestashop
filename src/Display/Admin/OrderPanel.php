@@ -78,7 +78,7 @@ final class OrderPanel
             'couriers' => $option === null ? '' : implode(', ', array_map(static function (Courier $courier) {
                 return $courier->name();
             }, $option->couriers())),
-            'point_carrier' => $delivery->point() === null ? '' : $this->courierName($delivery, $delivery->point()->carrier()),
+            'point_carrier' => $delivery->point() === null ? '' : ($option === null ? $delivery->point()->carrier() : $option->carrierName($delivery->point()->carrier())),
             'message' => $message,
             'change' => $this->change($context, $context->link, $delivery),
         ]);
@@ -149,24 +149,6 @@ final class OrderPanel
         $address = new \Address((int) $delivery->order()->id_address_delivery);
 
         return \Validate::isLoadedObject($address) ? (string) $address->city : '';
-    }
-
-    /**
-     * @param string $code
-     *
-     * @return string the courier's name as the option lists it, else its code
-     */
-    private function courierName(OrderDelivery $delivery, $code)
-    {
-        $option = $delivery->option();
-
-        foreach ($option === null ? [] : $option->couriers() as $courier) {
-            if ($courier->code() === $code) {
-                return $courier->name();
-            }
-        }
-
-        return $code;
     }
 
     /**

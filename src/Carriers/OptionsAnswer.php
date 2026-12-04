@@ -103,26 +103,35 @@ final class OptionsAnswer
             throw new \UnexpectedValueException(sprintf('The fallback amount of %s is not a 2-decimal amount.', $option['id']));
         }
 
+        $couriers = self::couriers($option, 'couriers');
+        $pointCarriers = self::couriers($option, 'point_carriers');
+
+        return new DeliveryOption($shopId, $option['id'], 0, trim($option['name']), $option['kind'], $couriers, $pointCarriers, $fallback, $option['currency']);
+    }
+
+    /**
+     * A list of couriers in an option, each its code, name and logo; a logo
+     * that is no web address is left out.
+     *
+     * @param array<mixed> $option
+     * @param string $field `couriers` or `point_carriers`
+     *
+     * @return list<Courier>
+     */
+    private static function couriers(array $option, $field)
+    {
         $couriers = [];
-        foreach (isset($option['couriers']) && is_array($option['couriers']) ? $option['couriers'] : [] as $courier) {
-            if (!is_array($courier) || !isset($courier['code'], $courier['name']) || !is_string($courier['code']) || !is_string($courier['name'])) {
-                throw new \UnexpectedValueException(sprintf('A courier of %s has no code or name.', $option['id']));
+        foreach (isset($option[$field]) && is_array($option[$field]) ? $option[$field] : [] as $courier) {
+            if (!is_array($courier) || !isset($courier['code'], $courier['name']) || !is_string($courier['code']) || !is_string($courier['name'])
+                || preg_match('/^[a-z0-9_-]{1,64}$/', $courier['code']) !== 1) {
+                throw new \UnexpectedValueException(sprintf('A courier in %s of %s has no code or name.', $field, is_string($option['id']) ? $option['id'] : ''));
             }
 
             $logo = isset($courier['logo']) && is_string($courier['logo']) && preg_match('#^https?://#i', $courier['logo']) === 1 ? $courier['logo'] : null;
-            $couriers[] = new Courier($courier['code'], $courier['name'], $logo);
+            $couriers[$courier['code']] = new Courier($courier['code'], $courier['name'], $logo);
         }
 
-        $pointCarriers = [];
-        foreach (isset($option['point_carriers']) && is_array($option['point_carriers']) ? $option['point_carriers'] : [] as $carrier) {
-            if (!is_string($carrier) || preg_match('/^[a-z0-9_-]{1,64}$/', $carrier) !== 1) {
-                throw new \UnexpectedValueException(sprintf('A point carrier of %s is not a carrier code.', $option['id']));
-            }
-
-            $pointCarriers[] = $carrier;
-        }
-
-        return new DeliveryOption($shopId, $option['id'], 0, trim($option['name']), $option['kind'], $couriers, array_values(array_unique($pointCarriers)), $fallback, $option['currency']);
+        return array_values($couriers);
     }
 
     /**

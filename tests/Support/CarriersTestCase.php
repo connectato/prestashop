@@ -144,11 +144,14 @@ abstract class CarriersTestCase extends IntegrationTestCase
      */
     protected function option($id, $name, $kind = 'address', $fallback = '15.00', $currency = 'EUR')
     {
+        $sameday = ['code' => 'sameday', 'name' => 'Sameday', 'logo' => 'https://connectato.test/images/integrations/courier/sameday.avif'];
+
         return [
             'id' => $id,
             'name' => $name,
             'kind' => $kind,
-            'couriers' => [['code' => 'sameday', 'name' => 'Sameday', 'logo' => 'https://connectato.test/images/integrations/courier/sameday.avif']],
+            'couriers' => [$sameday],
+            'point_carriers' => $kind === 'pickup_point' ? [$sameday] : [],
             'fallback_amount' => $fallback,
             'currency' => $currency,
         ];

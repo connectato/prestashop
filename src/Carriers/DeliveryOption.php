@@ -36,7 +36,7 @@ final class DeliveryOption
     /** @var list<Courier> */
     private $couriers;
 
-    /** @var list<string> */
+    /** @var list<Courier> */
     private $pointCarriers;
 
     /** @var string|null */
@@ -52,7 +52,7 @@ final class DeliveryOption
      * @param string $name
      * @param string $kind `address` or `pickup_point`
      * @param list<Courier> $couriers
-     * @param list<string> $pointCarriers the carriers whose points a pickup option's map holds
+     * @param list<Courier> $pointCarriers the carriers whose points a pickup option's map holds
      * @param string|null $fallbackAmount a 2-decimal amount, null when the option has none
      * @param string $currency ISO 4217
      */
@@ -139,15 +139,43 @@ final class DeliveryOption
     }
 
     /**
-     * The carriers whose points a pickup option's map holds, by the code a
-     * point names (who transports: a Woot account reaches Sameday's lockers).
-     * An older Connectato that names none: the couriers' codes.
+     * The carriers whose points a pickup option's map holds: who transports,
+     * as the points name them (a Woot account reaches Sameday's lockers).
      *
-     * @return list<string>
+     * @return list<Courier>
      */
     public function pointCarriers()
     {
-        return $this->pointCarriers !== [] ? $this->pointCarriers : $this->courierCodes();
+        return $this->pointCarriers;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function pointCarrierCodes()
+    {
+        return array_map(static function (Courier $courier) {
+            return $courier->code();
+        }, $this->pointCarriers);
+    }
+
+    /**
+     * The name a carrier's code shows as: among the point carriers, then the
+     * couriers, else the code itself.
+     *
+     * @param string $code
+     *
+     * @return string
+     */
+    public function carrierName($code)
+    {
+        foreach (array_merge($this->pointCarriers, $this->couriers) as $courier) {
+            if ($courier->code() === $code) {
+                return $courier->name();
+            }
+        }
+
+        return $code;
     }
 
     /**
@@ -159,7 +187,7 @@ final class DeliveryOption
      */
     public function deliveryCarriers()
     {
-        return $this->isPickupPoint() ? $this->pointCarriers() : $this->courierCodes();
+        return $this->isPickupPoint() ? $this->pointCarrierCodes() : $this->courierCodes();
     }
 
     /**

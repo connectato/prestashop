@@ -80,7 +80,7 @@ final class PointChangeTest extends DisplayTestCase
         self::assertEquals((int) $order->id_cart, $row['id_cart']);
         self::assertSame(self::PICKUP, $row['option_id']);
         self::assertSame('pickup_point', $row['kind']);
-        self::assertSame('sameday,fancourier', $row['carriers']);
+        self::assertSame('fancourier,sameday', $row['carriers']);
         self::assertSame('sameday:RO:SD-77', $row['point_ref']);
         self::assertSame(1, $this->updates((int) $order->id));
     }

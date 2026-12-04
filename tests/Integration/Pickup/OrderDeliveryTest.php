@@ -50,7 +50,7 @@ final class OrderDeliveryTest extends PickupTestCase
     {
         $woot = $this->option('dlo_woot', 'Easybox prin Woot', 'pickup_point', '11.00');
         $woot['couriers'] = [['code' => 'woot', 'name' => 'Woot', 'logo' => null]];
-        $woot['point_carriers'] = ['sameday'];
+        $woot['point_carriers'] = [['code' => 'sameday', 'name' => 'Sameday', 'logo' => null]];
         $this->sync(new FakeTransport($this->optionsAnswer([
             $this->option('dlo_box', 'Sameday easybox', 'pickup_point', '12.00'),
             $woot,

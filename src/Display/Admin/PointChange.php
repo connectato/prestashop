@@ -96,7 +96,7 @@ final class PointChange
             return PointChangeResult::refused($this->trans('The point is not valid.'));
         }
 
-        if (!in_array($point->carrier(), $option->pointCarriers(), true)) {
+        if (!in_array($point->carrier(), $option->pointCarrierCodes(), true)) {
             return PointChangeResult::refused($this->trans('The option does not deliver to this point\'s courier.'));
         }
 

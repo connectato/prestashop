@@ -97,10 +97,8 @@ final class CarrierMap
             'id_reference' => (int) $option->carrierReference(),
             'name' => pSQL($option->name(), true),
             'kind' => pSQL($option->kind()),
-            'couriers' => pSQL((string) json_encode(array_map(static function (Courier $courier) {
-                return $courier->toArray();
-            }, $option->couriers())), true),
-            'point_carriers' => pSQL((string) json_encode($option->pointCarriers()), true),
+            'couriers' => pSQL(self::encode($option->couriers()), true),
+            'point_carriers' => pSQL(self::encode($option->pointCarriers()), true),
             'fallback_amount' => $option->fallbackAmount() === null ? null : pSQL($option->fallbackAmount()),
             'currency' => pSQL($option->currency()),
             'position' => (int) $position,
@@ -160,21 +158,8 @@ final class CarrierMap
      */
     private function option(array $row)
     {
-        $couriers = [];
-        $decoded = json_decode(Rows::string($row, 'couriers'), true);
-        foreach (is_array($decoded) ? $decoded : [] as $courier) {
-            if (is_array($courier) && isset($courier['code'], $courier['name']) && is_string($courier['code']) && is_string($courier['name'])) {
-                $couriers[] = new Courier($courier['code'], $courier['name'], isset($courier['logo']) && is_string($courier['logo']) ? $courier['logo'] : null);
-            }
-        }
-
-        $pointCarriers = [];
-        $decoded = json_decode(Rows::string($row, 'point_carriers'), true);
-        foreach (is_array($decoded) ? $decoded : [] as $carrier) {
-            if (is_string($carrier)) {
-                $pointCarriers[] = $carrier;
-            }
-        }
+        $couriers = self::decode(Rows::string($row, 'couriers'));
+        $pointCarriers = self::decode(Rows::string($row, 'point_carriers'));
 
         return new DeliveryOption(
             Rows::int($row, 'id_shop'),
@@ -187,5 +172,35 @@ final class CarrierMap
             Rows::nullableString($row, 'fallback_amount'),
             Rows::string($row, 'currency')
         );
+    }
+
+    /**
+     * @param list<Courier> $couriers
+     *
+     * @return string
+     */
+    private static function encode(array $couriers)
+    {
+        return (string) json_encode(array_map(static function (Courier $courier) {
+            return $courier->toArray();
+        }, $couriers));
+    }
+
+    /**
+     * @param string $json
+     *
+     * @return list<Courier>
+     */
+    private static function decode($json)
+    {
+        $couriers = [];
+        $decoded = json_decode($json, true);
+        foreach (is_array($decoded) ? $decoded : [] as $courier) {
+            if (is_array($courier) && isset($courier['code'], $courier['name']) && is_string($courier['code']) && is_string($courier['name'])) {
+                $couriers[] = new Courier($courier['code'], $courier['name'], isset($courier['logo']) && is_string($courier['logo']) ? $courier['logo'] : null);
+            }
+        }
+
+        return $couriers;
     }
 }

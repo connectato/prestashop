@@ -53,6 +53,10 @@ abstract class DisplayTestCase extends CarriersTestCase
                     ['code' => 'sameday', 'name' => 'Sameday', 'logo' => null],
                     ['code' => 'fancourier', 'name' => 'FAN Courier', 'logo' => null],
                 ],
+                'point_carriers' => [
+                    ['code' => 'fancourier', 'name' => 'FAN Courier', 'logo' => null],
+                    ['code' => 'sameday', 'name' => 'Sameday', 'logo' => null],
+                ],
                 'fallback_amount' => '12.00',
                 'currency' => 'EUR',
             ],
@@ -101,7 +105,7 @@ abstract class DisplayTestCase extends CarriersTestCase
             $row->id_order = (int) $order->id;
             $row->id_cart = (int) $order->id_cart;
             $row->option_id = $optionId;
-            $row->kind = $optionId === self::PICKUP ? 'pickup_point' : 'address';
+            $row->kind = $optionId === self::PICKUP || $point !== null ? 'pickup_point' : 'address';
             $row->carriers = $optionId === self::PICKUP ? 'sameday,fancourier' : 'sameday';
             foreach ($point === null ? [] : $point as $field => $value) {
                 $row->{'point_' . $field} = $value;

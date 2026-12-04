@@ -17,6 +17,9 @@ final class OptionsAnswerTest extends TestCase
                 ['id' => 'dlo_01JD', 'name' => ' Easybox ', 'kind' => 'pickup_point', 'couriers' => [
                     ['code' => 'sameday', 'name' => 'Sameday', 'logo' => 'https://connectato.com/images/integrations/courier/sameday.avif'],
                     ['code' => 'fancourier', 'name' => 'FAN Courier', 'logo' => null],
+                ], 'point_carriers' => [
+                    ['code' => 'sameday', 'name' => 'Sameday', 'logo' => 'https://connectato.com/images/integrations/courier/sameday.avif'],
+                    ['code' => 'sameday', 'name' => 'Sameday', 'logo' => null],
                 ], 'fallback_amount' => '14.99', 'currency' => 'RON'],
                 ['id' => 'dlo_02JD', 'name' => 'Door', 'kind' => 'address', 'couriers' => [], 'fallback_amount' => null, 'currency' => 'RON', 'added_later' => true],
             ],
@@ -32,6 +35,9 @@ final class OptionsAnswerTest extends TestCase
         self::assertTrue($options[0]->isPickupPoint());
         self::assertSame(['sameday', 'fancourier'], $options[0]->courierCodes());
         self::assertNull($options[0]->couriers()[1]->logo());
+        self::assertSame(['sameday'], $options[0]->pointCarrierCodes(), 'each carrier once');
+        self::assertSame('Sameday', $options[0]->carrierName('sameday'));
+        self::assertSame([], $options[1]->pointCarriers());
         self::assertSame('14.99', $options[0]->fallbackAmount());
         self::assertSame('RON', $options[0]->currency());
         self::assertNull($options[1]->fallbackAmount());
@@ -62,6 +68,20 @@ final class OptionsAnswerTest extends TestCase
         ]])), 1);
 
         self::assertNull($answer->options()[0]->couriers()[0]->logo());
+    }
+
+    public function testRefusesAPointCarrierWithoutACodeOrName(): void
+    {
+        foreach ([['code' => 'Same Day', 'name' => 'Sameday'], ['code' => 'sameday'], 'sameday'] as $carrier) {
+            try {
+                OptionsAnswer::read(new Response(200, (string) json_encode(['options' => [
+                    ['id' => 'dlo_a', 'name' => 'A', 'kind' => 'pickup_point', 'couriers' => [], 'point_carriers' => [$carrier], 'currency' => 'EUR'],
+                ]])), 1);
+                self::fail('Read a point carrier ' . json_encode($carrier));
+            } catch (\UnexpectedValueException $e) {
+                self::assertStringContainsString('point_carriers of dlo_a', $e->getMessage());
+            }
+        }
     }
 
     public function testNamesTheCarrierAsPrestaShopTakesIt(): void

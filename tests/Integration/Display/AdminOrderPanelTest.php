@@ -63,6 +63,31 @@ final class AdminOrderPanelTest extends DisplayTestCase
         self::assertSame((new ActionToken())->forEmployee(1), $panel->getAttribute('data-token'));
     }
 
+    public function testThePointsCarrierShowsByItsNameWhenTheOptionShipsThroughAnAggregator(): void
+    {
+        // Through Woot: the option's courier is the account, the point is Sameday's.
+        $woot = $this->option('dlo_woot', 'Easybox prin Woot', 'pickup_point', '11.00');
+        $woot['couriers'] = [['code' => 'woot', 'name' => 'Woot', 'logo' => null]];
+        $woot['point_carriers'] = [['code' => 'sameday', 'name' => 'Sameday', 'logo' => null]];
+        $this->sync(new FakeTransport($this->optionsAnswer([$woot], ['key' => 'pk_test', 'script' => 'https://connectato.test/widget/v1/pickup-map.js'])))->sync($this->shopId());
+        $this->module->service(DeliveryOptions::class)->forget();
+
+        $html = $this->panel($this->orderOn('dlo_woot', [
+            'ref' => 'sameday:RO:7845',
+            'carrier' => 'sameday',
+            'carrier_point_id' => '7845',
+            'type' => 'locker',
+            'name' => 'easybox Piata Unirii',
+            'address' => 'Piata Unirii 1',
+            'city' => 'Cluj-Napoca',
+            'postal_code' => '400001',
+            'country_code' => 'RO',
+        ]));
+
+        self::assertStringContainsString('Couriers: Woot', $html);
+        self::assertStringContainsString('Sameday, 7845', $html);
+    }
+
     public function testAPickupOptionWithoutAPointOpensTheMapOnTheDeliveryAddressTown(): void
     {
         $order = $this->orderOn(self::PICKUP);
